@@ -10,12 +10,13 @@
     body-class="landing-body"
 >
     <main id="inicio">
+        {{-- Banners promocionales justo debajo del encabezado (no renderiza nada si no hay banners). --}}
+        @include('home.promos')
         @include('home.hero')
         @include('home.trust')
         @include('home.services')
         @include('home.before-after', ['pairs' => $page['beforeAfter']])
         @include('home.results')
-        @include('home.promos')
         @include('home.contact')
     </main>
 </x-layouts.site>
