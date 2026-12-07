@@ -4028,10 +4028,18 @@ p {
     font-style: italic;
 }
 
-/* Carrusel de banners: ahora va después de resultados */
+/* Carrusel de banners: primera sección del <main>, justo debajo del encabezado sticky.
+   El encabezado está en el flujo (sticky, no fixed), así que basta un margen superior
+   pequeño; el hero ya trae su propio padding superior, por eso el inferior es moderado.
+   Si no hay banners el parcial no imprime nada y el home queda igual que antes. */
 .banners-carousel-wrap.dk-promos {
-    margin-top: 0;
-    margin-bottom: clamp(40px, 6vw, 72px);
+    margin-top: 14px;
+    margin-bottom: clamp(4px, 1.5vw, 16px);
+}
+
+/* Con banner encima, el hero no necesita su aire superior completo (sin banner no aplica). */
+.dk-promos + .dk-hero {
+    padding-top: clamp(12px, 2.5vw, 32px);
 }
 
 /* 1.10 Formulario corto */
@@ -5859,7 +5867,34 @@ header.topbar.is-scrolled .topbar-inner .brand-lockup .brand-doctor-name {
     }
 
     .dk-promos .banner-indicators {
-        margin-top: 4px;
+        margin-top: -4px; /* el botón mide 44px; el punto visible queda pegado al texto */
+    }
+
+    /* Al ir arriba del hero, el banner no debe pasar de ~45% del alto de pantalla:
+       se limita la imagen según el alto visible y se compacta el bloque de texto. */
+    .dk-promos .banner-slide-media {
+        width: 100%; /* sin esto, aspect-ratio + max-height encogen también el ancho */
+        max-height: 26vh;
+        max-height: 26svh;
+    }
+
+    .dk-promos .banner-slide-overlay {
+        padding: 10px 14px;
+        gap: 6px;
+    }
+
+    .dk-promos .banner-slide-overlay p {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 480px) {
+    .dk-promos .banner-slide-media {
+        aspect-ratio: 2.2 / 1;
     }
 }
 

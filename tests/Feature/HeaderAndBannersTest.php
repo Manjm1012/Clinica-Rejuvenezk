@@ -74,4 +74,60 @@ class HeaderAndBannersTest extends TestCase
             ->assertDontSee('banner-prev', false)
             ->assertDontSee('banner-indicators', false);
     }
+
+    public function test_el_carrusel_va_antes_del_hero_y_no_esta_duplicado(): void
+    {
+        $this->banners(3);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'class="banners-carousel-wrap dk-promos"'), 'El carrusel aparece una sola vez');
+        $this->assertSame(1, substr_count($html, 'aria-label="Banners promocionales"'));
+
+        $main = strpos($html, '<main id="inicio">');
+        $carousel = strpos($html, 'class="banners-carousel-wrap dk-promos"');
+        $hero = strpos($html, 'class="dk-hero"');
+        $this->assertNotFalse($main);
+        $this->assertNotFalse($hero);
+        $this->assertTrue($main < $carousel && $carousel < $hero, 'El carrusel es lo primero del <main>, antes del hero');
+
+        // El único h1 sigue siendo el del hero; los títulos de los banners no son encabezados h1.
+        $this->assertSame(1, preg_match_all('#<h1\b#', $html));
+        $this->assertMatchesRegularExpression('#<h1 id="dk-hero-title"#', $html);
+    }
+
+    public function test_la_primera_imagen_del_carrusel_carga_con_prioridad_y_tiene_alt(): void
+    {
+        $this->banners(3);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        preg_match_all('#<div class="banner-slide-media">\s*(<img\b[^>]*>)#s', $html, $images);
+        $this->assertCount(3, $images[1]);
+
+        [$first, $second, $third] = $images[1];
+        $this->assertStringContainsString('fetchpriority="high"', $first);
+        $this->assertStringNotContainsString('loading="lazy"', $first);
+        foreach ([$second, $third] as $img) {
+            $this->assertStringContainsString('loading="lazy"', $img);
+            $this->assertStringNotContainsString('fetchpriority', $img);
+        }
+
+        foreach ($images[1] as $img) {
+            $this->assertMatchesRegularExpression('#\bwidth="\d+"#', $img, 'Dimensiones para evitar saltos de diseño');
+            $this->assertMatchesRegularExpression('#\bheight="\d+"#', $img);
+            $this->assertMatchesRegularExpression('#\balt="[^"]+"#', $img, 'El alt no puede estar vacío');
+        }
+        $this->assertStringContainsString('alt="Resultados naturales con criterio médico"', $first);
+    }
+
+    public function test_sin_banners_no_se_renderiza_el_carrusel(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('banners-carousel-wrap', $html);
+        $this->assertStringNotContainsString('aria-label="Banners promocionales"', $html);
+        // El hero sigue siendo lo primero del <main>.
+        $this->assertMatchesRegularExpression('#<main id="inicio">\s*(?:<!--.*?-->\s*)?<section class="dk-hero"#s', $html);
+    }
 }
