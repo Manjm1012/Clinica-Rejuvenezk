@@ -57,6 +57,7 @@ class HomePage
                 'image' => $doctorPhotoUrl,
             ],
             'doctorPhotoUrl' => $doctorPhotoUrl,
+            'heroGallery' => static::heroGallery($data['heroGalleryItems'] ?? collect()),
             'trustItems' => static::trustItems($settings),
             'promoBanners' => static::promoBanners($settings, [$doctorPhotoUrl, $featuredImage, Media::resolve($settings['hero_banner_image'] ?? null), $clinicLogoUrl]),
             'beforeAfter' => static::beforeAfter($galleryItems, 4),
@@ -133,6 +134,43 @@ class HomePage
             ...$banner,
             'image' => Media::resolve($settings[$banner['key']] ?? null) ?? $fallbacks[$i] ?? $fallbacks->first(),
         ]);
+    }
+
+    /** Mínimo de imágenes para mostrar el mosaico; con menos, el hero queda como antes. */
+    public const HERO_GALLERY_MIN = 2;
+
+    public const HERO_GALLERY_MAX = 4;
+
+    /**
+     * Mosaico del hero: solo elementos destacados, activos, de imagen y con archivo existente
+     * (el controlador ya filtra; aquí se repite por seguridad). Sin relleno de otros orígenes.
+     * Cada elemento: image (URL), title (puede ser null) y url (servicio activo o null).
+     */
+    public static function heroGallery(Collection $items): Collection
+    {
+        $gallery = $items
+            ->filter(fn (GalleryItem $item) => $item->is_active && $item->is_featured && $item->type !== 'video')
+            ->map(function (GalleryItem $item) {
+                $image = Media::galleryImage($item);
+
+                if (! $image) {
+                    return null;
+                }
+
+                $service = $item->service?->is_active ? $item->service : null;
+                $title = trim((string) ($item->title ?: $service?->name ?: $item->service?->name));
+
+                return [
+                    'image' => $image,
+                    'title' => $title !== '' ? $title : null,
+                    'url' => $service ? route('services.show', $service) : null,
+                ];
+            })
+            ->filter()
+            ->take(self::HERO_GALLERY_MAX)
+            ->values();
+
+        return $gallery->count() >= self::HERO_GALLERY_MIN ? $gallery : collect();
     }
 
     public static function beforeAfter(Collection $items, int $limit): Collection

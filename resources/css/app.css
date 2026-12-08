@@ -3768,6 +3768,98 @@ p {
     object-fit: contain;
 }
 
+/* 1.2b Mosaico de procedimientos en el hero (solo imágenes "Destacado" del panel).
+   2 → dos en fila; 3 → la primera ocupa dos filas; 4 → 2x2. Sin huecos en ningún caso. */
+.dk-hero-gallery {
+    margin: 0 0 0 auto;
+    min-width: 0;
+    width: 100%;
+    max-width: 500px;
+}
+
+.dk-hero-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dk-hero-tile {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 4 / 5;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #e9dfd3 0%, #d8c39b 100%);
+    box-shadow: 0 18px 40px rgba(41, 29, 24, 0.14);
+}
+
+.dk-hero-mosaic--3 .dk-hero-tile:first-child {
+    grid-row: span 2;
+    aspect-ratio: auto;
+}
+
+.dk-hero-tile-inner {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: inherit;
+    color: #fff;
+    text-decoration: none;
+}
+
+.dk-hero-tile-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.dk-hero-tile-link:hover img {
+    transform: scale(1.04);
+}
+
+.dk-hero-tile-link:focus-visible {
+    outline: 3px solid var(--dk-cta);
+    outline-offset: 3px;
+}
+
+.dk-hero-tile-caption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 34px 14px 12px;
+    background: linear-gradient(to top, rgba(24, 18, 14, 0.74) 0%, rgba(24, 18, 14, 0.38) 55%, rgba(24, 18, 14, 0) 100%);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* El recorte va en el texto interior: con padding en el mismo elemento asomaba la línea siguiente. */
+.dk-hero-tile-caption > span {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.dk-hero-gallery-note {
+    margin: 12px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.dk-doctor-chip-copy .dk-doctor-chip-reg {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
 /* 1.3 Franja de confianza */
 .dk-trust {
     position: relative;
@@ -4269,6 +4361,31 @@ p {
         max-height: 360px;
     }
 
+    /* Mosaico debajo del texto: 2 columnas, fichas más bajas para no alargar la portada. */
+    .dk-hero-gallery {
+        margin: 0 auto;
+        max-width: 520px;
+    }
+
+    .dk-hero-mosaic {
+        gap: 10px;
+    }
+
+    .dk-hero-tile {
+        aspect-ratio: 1 / 1;
+        border-radius: 18px;
+        box-shadow: 0 12px 28px rgba(41, 29, 24, 0.12);
+    }
+
+    .dk-hero-mosaic--3 .dk-hero-tile:first-child {
+        aspect-ratio: auto;
+    }
+
+    .dk-hero-tile-caption {
+        padding: 26px 10px 9px;
+        font-size: 0.78rem;
+    }
+
     .dk-hero-actions {
         flex-direction: column;
         align-items: stretch;
@@ -4294,6 +4411,14 @@ p {
 
 /* Movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
+    .dk-hero-tile-inner img {
+        transition: none;
+    }
+
+    .dk-hero-tile-link:hover img {
+        transform: none;
+    }
+
     .dk-wa-fab-icon::after {
         animation: none;
     }
