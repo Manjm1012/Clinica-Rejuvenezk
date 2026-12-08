@@ -9,8 +9,16 @@
     $aboutDoctorLine = $settings['about_doctor_line'] ?? ('En '.$clinicName.' combinamos ciencia avanzada y diagnóstico personalizado para ofrecer tratamientos seguros, eficaces y mínimamente invasivos.');
     $aboutMission = $settings['about_mission'] ?? 'Brindar soluciones estéticas integrales que realcen la belleza natural de nuestros pacientes, combinando vanguardia médica con un trato humano y personalizado para mejorar su autoestima y calidad de vida.';
     $aboutVision = $settings['about_vision'] ?? 'Ser una clínica estética líder en la región, reconocida por la calidez en el servicio y la excelencia en resultados naturales, logrando que cada paciente se sienta la mejor versión de sí mismo.';
-    $aboutImageUrl = \App\Support\Media::resolve($settings['about_image_url'] ?? null) ?? $doctorPhotoUrl ?? $brand['logoUrl'];
-    $aboutImageAlt = $settings['about_image_alt'] ?? ('Especialista de '.$clinicName);
+    $hasTeamPage = $hasTeamPage ?? true;
+
+    // Imagen superior: la de ajustes; si no hay, con 2+ médicos la foto del primero y con 0 o 1
+    // el logo (la foto del único médico ya se ve en "Tu médico"); sin logo, bloque de iniciales.
+    $configuredAboutImage = \App\Support\Media::resolve($settings['about_image_url'] ?? null);
+    $aboutImageUrl = $configuredAboutImage ?? ($hasTeamPage ? $doctorPhotoUrl : null) ?? $brand['logoUrl'];
+    $aboutImageIsLogo = ! $configuredAboutImage && $aboutImageUrl && $aboutImageUrl === $brand['logoUrl'];
+    $aboutImageAlt = $aboutImageIsLogo
+        ? 'Logo de '.$clinicName
+        : ($settings['about_image_alt'] ?? ('Especialista de '.$clinicName));
 
     $credentialKicker = $settings['credentials_kicker'] ?? 'Respaldo médico';
     $credentialTitle = $settings['credentials_title'] ?? 'Certificaciones y trayectoria para decidir con confianza';
@@ -21,7 +29,6 @@
     ])->filter();
 
     // Con un solo médico no hay página de equipo: su perfil completo vive aquí.
-    $hasTeamPage = $hasTeamPage ?? true;
     $profileDoctor = $hasTeamPage ? null : $doctor;
     $profilePhotoUrl = $profileDoctor ? $doctorPhotoUrl : null;
     $profileBio = collect(preg_split('/\R{2,}/', trim((string) $profileDoctor?->bio)))->filter(fn ($paragraph) => trim($paragraph) !== '');
@@ -46,7 +53,7 @@
                 <aside class="about-story-visual" aria-label="Imagen institucional de {{ $clinicName }}">
                     @if ($aboutImageUrl)
                         <figure class="about-media-frame about-story-frame">
-                            <img src="{{ $aboutImageUrl }}" alt="{{ $aboutImageAlt }}" loading="lazy" decoding="async" class="about-media-image">
+                            <img src="{{ $aboutImageUrl }}" alt="{{ $aboutImageAlt }}" loading="lazy" decoding="async" class="about-media-image{{ $aboutImageIsLogo ? ' about-media-image--logo' : '' }}">
                         </figure>
                     @else
                         <div class="about-media-fallback about-story-fallback">

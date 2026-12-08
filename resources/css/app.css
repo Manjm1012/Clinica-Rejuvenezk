@@ -3115,6 +3115,47 @@ a {
     padding: 10px;
 }
 
+/* Sin imagen configurada ni logo: bloque de iniciales con el mismo marco que la foto. */
+.about-story-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    aspect-ratio: 5 / 6;
+    height: auto;
+    width: min(100%, 390px);
+    max-width: 390px;
+    margin: 0 auto;
+    padding: 24px;
+    background: linear-gradient(160deg, #e9dfd3 0%, #d8c39b 100%);
+    text-align: center;
+}
+
+.about-story-fallback span {
+    font-family: var(--font-sans);
+    font-size: clamp(3.5rem, 10vw, 6rem);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.about-story-fallback small {
+    max-width: 100%;
+    color: #5e4a2c;
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.about-story-frame .about-media-image--logo {
+    object-fit: contain;
+    object-position: center;
+    padding: 16%;
+    transform: none;
+}
+
 .about-story-frame img,
 .about-media-image {
     width: 100%;
@@ -3327,6 +3368,12 @@ a {
         width: min(84vw, 360px);
         max-width: 360px;
         padding: 8px;
+    }
+
+    .about-story-fallback {
+        aspect-ratio: 4 / 5;
+        width: min(84vw, 360px);
+        max-width: 360px;
     }
 
     .about-story-frame img,
