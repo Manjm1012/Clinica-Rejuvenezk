@@ -583,3 +583,34 @@ Versiones antiguas del seeder crearon datos de ejemplo. Revisa y borra o corrige
 - *Testimonios*: "Paciente Demo" ("Este bloque también es editable desde Filament"). Ya no se muestra, pero conviene borrarlo.
 - *Ajustes del sitio*: `hero_subtitle` = "Una plataforma comercializable…". El sitio lo reemplaza, pero conviene corregirlo.
 - *Leads*: "Lead Demo".
+
+### Auditoría de contenido (solo lectura)
+
+`php artisan site:audit-content` revisa lo cargado y muestra, en español, qué falta o está mal. Cada punto sale con ✔ OK o ✖ PENDIENTE y al final aparece el total "X pendientes". **No escribe, actualiza ni borra nada** en la base de datos ni en archivos. Se puede ejecutar en producción cuantas veces quieras.
+
+En Dokploy: *Application → Terminal* (contenedor de la app):
+
+```bash
+cd /app && php artisan site:audit-content
+```
+
+Opciones:
+
+- `--clinic=ID`: audita solo esa clínica (aunque esté inactiva). Sin la opción se auditan **todas las clínicas activas**, una tras otra, con su nombre e ID. Cada consulta se filtra por `clinic_id`; no depende del dominio ni de la clínica "actual".
+- `--json`: la misma información en JSON (`{"clinics":[{"id","name","checks":[...]}],"pendientes":N}`), para guardarla o compararla.
+
+Siempre termina con código 0, aunque haya pendientes: es un informe, no rompe ningún despliegue.
+
+Qué revisa:
+
+1. **Datos de ejemplo**: reseñas con "Demo" en el nombre, y leads con "Demo" o "test" en el nombre o el email (con sus IDs).
+2. **Nombres**: compara `clinic_name` (ajustes), el nombre de la clínica, el título del encabezado y el médico activo, sin tildes, mayúsculas ni "Dr./Dra.". Avisa si parecen dos personas distintas.
+3. **Servicios activos**: sin imagen (o con el archivo borrado del disco), descripción corta vacía o de más de 120 caracteres, y nombres sospechosos (PRÓXIMAMENTE, demo, test, lorem).
+4. **Tildes**: nombres de servicios y títulos de galería con palabras comunes sin tilde (bichectomia, botulinica, popayan, estetica, cirugia…). Es solo una sugerencia; no se corrige nada.
+5. **Galería**: imágenes destacadas únicas para el mosaico del inicio (mínimo 2, ideal 4) y videos activos cuyo archivo no existe.
+6. **Médico activo**: foto, especialidad, biografía, universidad, credenciales y registro profesional.
+7. **Ajustes**: `hero_subtitle` (avisa si pasa de 210 caracteres), `address` (avisa si dice "Popayan" sin tilde), `phone`, `email`, `whatsapp_number`/`whatsapp_url`, `seo_city`, `seo_description`, `og_image_url` y `legal_disclaimer`.
+8. **Preguntas frecuentes activas**: avisa si no hay ninguna.
+9. **Banners del inicio**: cuántos de los 3 tienen imagen.
+
+Los pendientes se corrigen a mano desde `/admin`. Después, vuelve a ejecutar el comando para confirmar.
