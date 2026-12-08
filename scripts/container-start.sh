@@ -79,6 +79,38 @@ if grep -q "location = /robots.txt" "$NGINX_CONF"; then
     fi
 fi
 
+# Archivos públicos (/storage): nginx los sirve directo desde public/storage (symlink a
+# storage/app/public), con Range para videos y sin ocupar php-fpm. Se agregan las mismas
+# cabeceras de seguridad que pone /media (PublicMediaController): un SVG subido no puede
+# ejecutar scripts y no se adivina el tipo. Además no se ejecuta PHP ni se sirven archivos
+# ocultos bajo /storage. Si nginx -t falla, se deja la config original (los archivos se siguen
+# sirviendo, sin estas cabeceras) y se avisa.
+if ! grep -q "location ^~ /storage/" "$NGINX_CONF"; then
+    STORAGE_BLOCK="$(mktemp)"
+    cat > "$STORAGE_BLOCK" <<'NGINX'
+    location ^~ /storage/ {
+        try_files $uri =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox" always;
+        add_header Cache-Control "public, max-age=86400" always;
+        location ~ /\. { deny all; }
+    }
+NGINX
+    cp "$NGINX_CONF" "$NGINX_CONF.bak"
+    awk -v blockfile="$STORAGE_BLOCK" '
+        !done && /location \/ \{/ { while ((getline line < blockfile) > 0) print line; done = 1 }
+        { print }
+    ' "$NGINX_CONF.bak" > "$NGINX_CONF"
+
+    if grep -q "location ^~ /storage/" "$NGINX_CONF" && nginx -t -c "$NGINX_CONF" >/dev/null 2>&1; then
+        log "nginx: /storage servido directo con cabeceras de seguridad"
+    else
+        cp "$NGINX_CONF.bak" "$NGINX_CONF"
+        log "AVISO: no se pudo agregar 'location ^~ /storage/' a nginx; se deja la config original"
+    fi
+    rm -f "$NGINX_CONF.bak" "$STORAGE_BLOCK"
+fi
+
 # --- 3. Servidor: igual que el inicio por defecto de Nixpacks ---
 log "Iniciando php-fpm y nginx"
 php-fpm -y "$ASSETS_DIR/php-fpm.conf" &
