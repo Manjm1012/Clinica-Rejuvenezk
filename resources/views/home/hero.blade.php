@@ -29,20 +29,51 @@
                 <span class="dk-doctor-chip-copy">
                     <strong>{{ $doctor?->name ?: $brand['clinicName'] }}</strong>
                     <small>{{ $doctor?->specialty ?: 'Medicina estética facial y corporal' }}</small>
+                    @if (filled($doctor?->professional_registration))
+                        <small class="dk-doctor-chip-reg">Registro profesional {{ $doctor->professional_registration }}</small>
+                    @endif
                 </span>
             </a>
         </div>
 
-        <figure class="dk-hero-media">
-            @if ($page['doctorPhotoUrl'])
-                <img src="{{ $page['doctorPhotoUrl'] }}" alt="Foto de {{ $doctor?->name ?: $brand['clinicName'] }}" class="dk-hero-photo" fetchpriority="high" decoding="async">
-            @elseif ($page['promoBanners']->first()['image'] ?? null)
-                <img src="{{ $page['promoBanners']->first()['image'] }}" alt="{{ $brand['clinicName'] }}" class="dk-hero-photo" fetchpriority="high" onerror="this.remove()">
-            @elseif ($brand['logoUrl'])
-                <div class="dk-hero-fallback"><img src="{{ $brand['logoUrl'] }}" alt="Logo de {{ $brand['clinicName'] }}"></div>
-            @else
-                <div class="dk-hero-fallback" aria-hidden="true"><span>{{ $brand['initials'] }}</span></div>
-            @endif
-        </figure>
+        @if ($page['heroGallery']->isNotEmpty())
+            {{-- Mosaico de procedimientos: solo imágenes marcadas "Destacado" en el panel (ver HomePage::heroGallery). --}}
+            <figure class="dk-hero-gallery" aria-label="Resultados de procedimientos">
+                <ul class="dk-hero-mosaic dk-hero-mosaic--{{ $page['heroGallery']->count() }}" role="list">
+                    @foreach ($page['heroGallery'] as $tile)
+                        @php($tileAlt = $tile['title'] ? 'Resultado de '.$tile['title'] : 'Resultado de un procedimiento en '.$brand['clinicName'])
+                        <li class="dk-hero-tile">
+                            @if ($tile['url'])
+                                <a href="{{ $tile['url'] }}" class="dk-hero-tile-inner dk-hero-tile-link">
+                            @else
+                                <div class="dk-hero-tile-inner">
+                            @endif
+                                <img src="{{ $tile['image'] }}" alt="{{ $tileAlt }}" width="400" height="500" decoding="async" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
+                                @if ($tile['title'])
+                                    <span class="dk-hero-tile-caption"><span>{{ $tile['title'] }}</span></span>
+                                @endif
+                            @if ($tile['url'])
+                                </a>
+                            @else
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                <figcaption class="dk-hero-gallery-note">Resultados reales; pueden variar según cada paciente.</figcaption>
+            </figure>
+        @else
+            <figure class="dk-hero-media">
+                @if ($page['doctorPhotoUrl'])
+                    <img src="{{ $page['doctorPhotoUrl'] }}" alt="Foto de {{ $doctor?->name ?: $brand['clinicName'] }}" class="dk-hero-photo" fetchpriority="high" decoding="async">
+                @elseif ($page['promoBanners']->first()['image'] ?? null)
+                    <img src="{{ $page['promoBanners']->first()['image'] }}" alt="{{ $brand['clinicName'] }}" class="dk-hero-photo" fetchpriority="high" onerror="this.remove()">
+                @elseif ($brand['logoUrl'])
+                    <div class="dk-hero-fallback"><img src="{{ $brand['logoUrl'] }}" alt="Logo de {{ $brand['clinicName'] }}"></div>
+                @else
+                    <div class="dk-hero-fallback" aria-hidden="true"><span>{{ $brand['initials'] }}</span></div>
+                @endif
+            </figure>
+        @endif
     </div>
 </section>

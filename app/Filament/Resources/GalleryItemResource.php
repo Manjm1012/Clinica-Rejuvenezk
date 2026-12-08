@@ -81,6 +81,8 @@ class GalleryItemResource extends Resource
                     ->visible(fn (Forms\Get $get): bool => $get('type') === 'video')
                     ->required(fn (Forms\Get $get): bool => $get('type') === 'video'),
                 Forms\Components\Toggle::make('is_featured')
+                    ->label('Destacado (también aparece en el hero de la portada)')
+                    ->helperText('Además de destacarla en Resultados, la imagen aparece en el mosaico del hero de la portada (máx. 4, por orden; se necesitan al menos 2). Marca solo fotos con consentimiento del paciente. Los videos no se muestran en el hero.')
                     ->required(),
                 Forms\Components\Toggle::make('is_active')
                     ->required(),

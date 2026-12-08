@@ -27,6 +27,7 @@ class HomeController extends Controller
             'featuredServices' => Service::query()->where('is_active', true)->where('is_featured', true)->orderBy('sort_order')->limit(6)->get(),
             'doctor' => Doctor::query()->where('is_active', true)->orderBy('sort_order')->first(),
             'galleryItems' => $this->galleryItems(12),
+            'heroGalleryItems' => $this->heroGalleryItems(),
             'testimonials' => Testimonial::query()->published()->orderByDesc('is_featured')->orderBy('sort_order')->limit(8)->get(),
         ];
 
@@ -133,6 +134,27 @@ class HomeController extends Controller
             ->whereHas('services', fn ($query) => $query->where('is_active', true))
             ->with(['services' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')])
             ->orderBy('sort_order')
+            ->get();
+    }
+
+    /**
+     * Candidatas al mosaico del hero: solo lo marcado "Destacado" en el panel (fotos con
+     * consentimiento que elige el médico), activas y que no sean video. Se traen algunas de más
+     * porque HomePage descarta las que no tienen un archivo existente y se queda con 4.
+     */
+    private function heroGalleryItems()
+    {
+        return GalleryItem::query()
+            ->where('is_active', true)
+            ->where('is_featured', true)
+            ->where(fn ($query) => $query->whereNull('type')->orWhere('type', '!=', 'video'))
+            ->where(fn ($query) => $query->whereNotNull('image_path')
+                ->orWhereNotNull('after_image_path')
+                ->orWhereNotNull('before_image_path'))
+            ->with('service:id,name,slug,is_active')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->limit(12)
             ->get();
     }
 
