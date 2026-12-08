@@ -109,7 +109,7 @@ class MedicalPanelDisabledTest extends TestCase
 
     public function test_las_paginas_publicas_no_enlazan_al_panel_medico(): void
     {
-        foreach (['/', '/equipo-medico', '/servicios', '/ingresar'] as $url) {
+        foreach (['/', '/quienes-somos', '/servicios', '/ingresar'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('/medico', false);
         }
     }

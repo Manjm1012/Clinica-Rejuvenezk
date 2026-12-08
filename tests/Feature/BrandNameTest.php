@@ -33,9 +33,12 @@ class BrandNameTest extends TestCase
         $this->assertStringContainsString('<span class="brand-monogram">DK</span>', $html); // sin logo: monograma
         $this->assertStringNotContainsString('Doctor Kevin Rejuvenezk', $html);
 
-        foreach (['/quienes-somos', '/resultados', '/equipo-medico', '/preguntas-frecuentes', '/servicios', '/ingresar', '/registro', '/politica-de-datos'] as $url) {
+        foreach (['/quienes-somos', '/resultados', '/preguntas-frecuentes', '/servicios', '/ingresar', '/registro', '/politica-de-datos'] as $url) {
             $this->get($url)->assertOk()->assertSee(self::BRAND)->assertDontSee('Doctor Kevin Rejuvenezk');
         }
+
+        // Sin 2+ médicos activos no hay página de equipo: redirige a Quiénes somos.
+        $this->get('/equipo-medico')->assertStatus(301)->assertRedirect(route('about'));
     }
 
     public function test_el_monograma_de_la_marca_es_dk(): void

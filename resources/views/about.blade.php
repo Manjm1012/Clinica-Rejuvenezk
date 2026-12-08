@@ -19,6 +19,12 @@
         $settings['credential_badge_2'] ?? 'Protocolos estandarizados y trazables',
         $settings['credential_badge_3'] ?? 'Tecnología con enfoque médico-estético',
     ])->filter();
+
+    // Con un solo médico no hay página de equipo: su perfil completo vive aquí.
+    $hasTeamPage = $hasTeamPage ?? true;
+    $profileDoctor = $hasTeamPage ? null : $doctor;
+    $profilePhotoUrl = $profileDoctor ? $doctorPhotoUrl : null;
+    $profileBio = collect(preg_split('/\R{2,}/', trim((string) $profileDoctor?->bio)))->filter(fn ($paragraph) => trim($paragraph) !== '');
 @endphp
 
 <x-layouts.site
@@ -28,6 +34,12 @@
     :image="$aboutImageUrl"
     body-class="landing-body about-page-body"
 >
+    @if ($profileDoctor)
+        @push('head')
+            <script type="application/ld+json">{!! json_encode(\App\Support\MedicalTeam::physicianSchema($profileDoctor, $clinicName), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+        @endpush
+    @endif
+
     <main class="about-main" id="quienes-somos">
         <section class="section container about-story-hero">
             <div class="about-story-grid reveal reveal-2">
@@ -60,6 +72,45 @@
                 </article>
             </div>
         </section>
+
+        @if ($profileDoctor)
+            <section class="section container dk-doctor-profile-section" aria-labelledby="perfil-medico">
+                <article class="dk-doctor-profile">
+                    @if ($profilePhotoUrl)
+                        <img src="{{ $profilePhotoUrl }}" alt="Foto de {{ $profileDoctor->name }}" class="dk-doctor-profile-photo" width="640" height="800" loading="lazy" decoding="async">
+                    @else
+                        <div class="dk-doctor-profile-photo dk-team-photo--empty" aria-hidden="true">{{ \App\Support\Media::initials($profileDoctor->name) }}</div>
+                    @endif
+
+                    <div class="dk-doctor-profile-body">
+                        <p class="kicker">Tu médico</p>
+                        <h2 id="perfil-medico">{{ $profileDoctor->name }}</h2>
+                        @if ($profileDoctor->specialty)<p class="dk-team-specialty">{{ $profileDoctor->specialty }}</p>@endif
+                        @if ($profileDoctor->subtitle)<p class="dk-team-bio"><em>{{ $profileDoctor->subtitle }}</em></p>@endif
+                        @foreach ($profileBio as $paragraph)
+                            <p class="dk-team-bio">{!! nl2br(e(trim($paragraph))) !!}</p>
+                        @endforeach
+
+                        @if ($profileDoctor->credentials->isNotEmpty() || $profileDoctor->university)
+                            <h3 class="dk-doctor-profile-subtitle">Formación y credenciales</h3>
+                            <ul class="dk-team-credentials">
+                                @if ($profileDoctor->university)<li>{{ $profileDoctor->university }}</li>@endif
+                                @foreach ($profileDoctor->credentials as $credential)
+                                    <li>{{ $credential->title }}{{ $credential->institution ? ' · '.$credential->institution : '' }}{{ $credential->year ? ' ('.$credential->year.')' : '' }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+
+                        @if ($profileDoctor->professional_registration)
+                            <p class="dk-field-help">Registro profesional: {{ $profileDoctor->professional_registration }}</p>
+                        @endif
+                        @if ($profileDoctor->instagram_url)
+                            <a href="{{ $profileDoctor->instagram_url }}" class="svc-card-link dk-doctor-profile-link" target="_blank" rel="noopener noreferrer">Instagram →</a>
+                        @endif
+                    </div>
+                </article>
+            </section>
+        @endif
 
         <section class="section section-white about-section">
             <div class="container about-layout reveal reveal-2">
@@ -94,7 +145,9 @@
                             <strong>{{ $doctor?->name ?: $clinicName }}</strong>
                             <span>{{ $doctor?->specialty ?: 'Medicina estética facial y corporal' }}</span>
                         </div>
-                        <a href="{{ route('team') }}" class="svc-card-link">Conoce al equipo médico →</a>
+                        @if ($hasTeamPage)
+                            <a href="{{ route('team') }}" class="svc-card-link">Conoce al equipo médico →</a>
+                        @endif
                     </div>
                 </aside>
             </div>

@@ -31,7 +31,7 @@ class HeaderAndBannersTest extends TestCase
 
     public function test_todas_las_paginas_publicas_tienen_cta_y_menu_accesible_en_la_barra(): void
     {
-        foreach (['/', route('services.index'), route('results'), route('team'), route('contact'), route('patient.login'), route('patient.register')] as $url) {
+        foreach (['/', route('services.index'), route('results'), route('about'), route('contact'), route('patient.login'), route('patient.register')] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
 
             $this->assertMatchesRegularExpression('#<header class="topbar">.*class="topbar-cta".*</header>#s', $html, "CTA dentro de la barra en {$url}");

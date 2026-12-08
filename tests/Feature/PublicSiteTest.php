@@ -161,6 +161,7 @@ class PublicSiteTest extends TestCase
     {
         $doctor = $this->make(Doctor::class, ['name' => 'Dra. Ruiz', 'specialty' => 'Dermatología estética', 'is_active' => true]);
         $this->make(Doctor::class, ['name' => 'Dr. Inactivo', 'is_active' => false]);
+        $this->make(Doctor::class, ['name' => 'Dr. Gómez', 'is_active' => true]); // con 2+ activos hay página de equipo
         $this->make(Faq::class, ['question' => '¿Duele la aplicación?', 'answer' => 'Se usa anestesia tópica.', 'is_active' => true]);
         $this->make(Faq::class, ['question' => 'Pregunta oculta', 'answer' => 'x', 'is_active' => false]);
 
@@ -174,6 +175,8 @@ class PublicSiteTest extends TestCase
     public function test_las_paginas_publicas_tienen_un_solo_h1_y_encabezado_comun(): void
     {
         $this->make(Testimonial::class, ['patient_name' => 'Laura', 'content' => 'Excelente atención', 'rating' => 5, 'is_active' => true]);
+        $this->make(Doctor::class, ['name' => 'Dra. Ruiz', 'is_active' => true]);
+        $this->make(Doctor::class, ['name' => 'Dr. Gómez', 'is_active' => true]);
 
         foreach (['/', route('services.index'), route('results'), route('team'), route('faq'), route('about'), route('contact')] as $url) {
             $html = $this->get($url)->assertOk()->getContent();

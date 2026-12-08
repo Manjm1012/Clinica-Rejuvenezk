@@ -4994,6 +4994,69 @@ p {
 	color: #7e9c78;
 }
 
+/* Perfil del médico en Quiénes somos (con un solo médico no hay página de equipo). */
+.dk-doctor-profile {
+	display: grid;
+	grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+	gap: clamp(20px, 4vw, 48px);
+	align-items: start;
+	padding: clamp(18px, 3vw, 32px);
+	border-radius: 24px;
+	background: #fff;
+	box-shadow: 0 18px 40px rgba(31, 42, 29, .08);
+}
+
+.dk-doctor-profile-photo {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+	border-radius: 18px;
+	background: #eef2ec;
+}
+
+.dk-doctor-profile-body {
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+.dk-doctor-profile-body h2 {
+	margin: 0;
+	font-family: var(--font-serif);
+	font-size: clamp(1.6rem, 3vw, 2.2rem);
+	line-height: 1.15;
+}
+
+.dk-doctor-profile-body .kicker {
+	margin: 0;
+}
+
+.dk-doctor-profile-subtitle {
+	margin: 10px 0 0;
+	font-size: 1rem;
+}
+
+.dk-doctor-profile-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	justify-self: start;
+	padding-inline: 0;
+}
+
+@media (max-width: 768px) {
+	.dk-doctor-profile {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dk-doctor-profile-photo {
+		max-width: 280px;
+		justify-self: center;
+	}
+}
+
 .dk-faq-list {
 	display: grid;
 	gap: 12px;
