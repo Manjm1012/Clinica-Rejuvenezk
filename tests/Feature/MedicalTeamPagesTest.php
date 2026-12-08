@@ -6,11 +6,13 @@ use App\Models\Clinic;
 use App\Models\Doctor;
 use App\Models\DoctorCredential;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * "Equipo médico" solo con 2+ médicos activos. Con 0 o 1: el menú y el pie llevan a la galería,
- * /equipo-medico redirige a Quiénes somos (con el perfil del médico) y el sitemap la omite.
+ * "Equipo médico" solo con 2+ médicos activos. Con 0 o 1: el menú y el pie tienen un solo enlace
+ * a Resultados (sin "Galería" duplicada), /equipo-medico redirige a Quiénes somos (con el perfil
+ * del médico, sin repetir su foto arriba) y el sitemap la omite.
  * El diseño (menú, pie, hero y Quiénes somos) se revisó en navegador a 375, 768 y 1280 px.
  */
 class MedicalTeamPagesTest extends TestCase
@@ -45,7 +47,7 @@ class MedicalTeamPagesTest extends TestCase
         return ['escritorio' => $desktop[0] ?? '', 'móvil' => $mobile[0] ?? '', 'pie' => $footer[0] ?? ''];
     }
 
-    public function test_con_un_medico_el_menu_y_el_pie_dicen_galeria(): void
+    public function test_con_un_medico_hay_un_solo_enlace_a_resultados_en_menu_y_pie(): void
     {
         $this->doctor(['name' => 'Dra. Ruiz']);
         $this->doctor(['name' => 'Dr. Inactivo', 'is_active' => false]);
@@ -53,28 +55,36 @@ class MedicalTeamPagesTest extends TestCase
         foreach (['/', route('about'), route('contact')] as $url) {
             foreach ($this->navs($this->get($url)->assertOk()->getContent()) as $where => $nav) {
                 $this->assertNotSame('', $nav, "Falta el menú {$where} en {$url}");
-                $this->assertStringContainsString('href="'.route('results').'"', $nav);
-                $this->assertStringContainsString('>Galería</a>', $nav, "Galería en el menú {$where} de {$url}");
+                $this->assertSame(1, substr_count($nav, 'href="'.route('results').'"'), "Un solo enlace a Resultados en el menú {$where} de {$url}");
+                $this->assertMatchesRegularExpression('#>Resultados</a>#', $nav);
+                $this->assertStringNotContainsString('Galería', $nav, "Sin Galería en el menú {$where} de {$url}");
                 $this->assertStringNotContainsString('Equipo médico', $nav, "Sin Equipo médico en el menú {$where} de {$url}");
                 $this->assertStringNotContainsString(route('team'), $nav);
             }
         }
     }
 
-    public function test_galeria_queda_activa_en_resultados_en_escritorio_y_movil(): void
+    public function test_resultados_queda_activo_una_vez_en_escritorio_y_movil(): void
     {
         $this->doctor(['name' => 'Dra. Ruiz']);
 
         $html = $this->get(route('results'))->assertOk()->getContent();
-        $active = '#<a href="'.preg_quote(route('results'), '#').'" class="is-active">Galería</a>#';
 
-        $this->assertSame(2, preg_match_all($active, $html));
+        $this->assertSame(2, preg_match_all('#class="is-active">Resultados</a>#', $html));
+        $this->assertSame(2, substr_count($html, 'class="is-active"')); // nada más marcado como activo
+        $this->assertStringNotContainsString('Galería</a>', $html);
     }
 
-    public function test_sin_medicos_tambien_redirige_y_muestra_galeria(): void
+    public function test_sin_medicos_tambien_redirige_y_no_hay_enlace_duplicado(): void
     {
         $this->get('/equipo-medico')->assertStatus(301)->assertRedirect(route('about'));
-        $this->get('/')->assertOk()->assertSee('>Galería</a>', false)->assertDontSee('Equipo médico');
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('Equipo médico', $html);
+        foreach ($this->navs($html) as $where => $nav) {
+            $this->assertSame(1, substr_count($nav, 'href="'.route('results').'"'), "Un solo enlace a Resultados en el menú {$where}");
+            $this->assertStringNotContainsString('Galería', $nav);
+        }
     }
 
     public function test_con_un_medico_equipo_medico_redirige_301_a_quienes_somos(): void
@@ -103,7 +113,7 @@ class MedicalTeamPagesTest extends TestCase
         foreach ($this->navs($html) as $where => $nav) {
             $this->assertStringContainsString('href="'.route('team').'"', $nav, "Equipo médico en el menú {$where}");
             $this->assertStringContainsString('Equipo médico</a>', $nav);
-            $this->assertStringNotContainsString('>Galería</a>', $nav);
+            $this->assertStringNotContainsString('Galería', $nav);
         }
         $this->assertMatchesRegularExpression('#<a\s+href="'.preg_quote(route('team'), '#').'"\s+class="dk-doctor-chip">#', $html);
 
@@ -150,6 +160,48 @@ class MedicalTeamPagesTest extends TestCase
             ->assertSee('"@type":"Physician"', false)
             ->assertDontSee('Conoce al equipo médico')
             ->assertDontSee(route('team'), false);
+    }
+
+    public function test_con_un_medico_su_foto_aparece_una_sola_vez_en_quienes_somos(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('doctors/ruiz.jpg', 'foto');
+        $photo = Storage::disk('public')->url('doctors/ruiz.jpg');
+        $this->doctor(['name' => 'Dra. Ruiz', 'photo_path' => 'doctors/ruiz.jpg']);
+
+        $html = $this->get(route('about'))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, '<img src="'.$photo.'"'), 'La foto del médico solo en "Tu médico"');
+        $this->assertMatchesRegularExpression('#class="dk-doctor-profile">\s*<img src="'.preg_quote($photo, '#').'"#', $html);
+        // Sin imagen configurada ni logo: bloque de iniciales arriba.
+        $this->assertStringContainsString('about-media-fallback about-story-fallback', $html);
+    }
+
+    public function test_con_un_medico_la_imagen_superior_usa_el_logo_si_no_hay_imagen_configurada(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('doctors/ruiz.jpg', 'foto');
+        Storage::disk('public')->put('branding/logo.png', 'logo');
+        $this->clinic->forceFill(['logo_path' => 'branding/logo.png'])->save();
+        $this->doctor(['name' => 'Dra. Ruiz', 'photo_path' => 'doctors/ruiz.jpg']);
+
+        $html = $this->get(route('about'))->assertOk()->getContent();
+
+        $logo = Storage::disk('public')->url('branding/logo.png');
+        $this->assertMatchesRegularExpression('#<img src="'.preg_quote($logo, '#').'" alt="Logo de [^"]+"[^>]*class="about-media-image about-media-image--logo"#', $html);
+        $this->assertSame(1, substr_count($html, '<img src="'.Storage::disk('public')->url('doctors/ruiz.jpg').'"'));
+    }
+
+    public function test_con_dos_medicos_la_imagen_superior_sigue_siendo_la_foto_del_primero(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('doctors/ruiz.jpg', 'foto');
+        $this->doctor(['name' => 'Dra. Ruiz', 'photo_path' => 'doctors/ruiz.jpg', 'sort_order' => 1]);
+        $this->doctor(['name' => 'Dr. Gómez', 'sort_order' => 2]);
+
+        $this->get(route('about'))->assertOk()
+            ->assertSee('<img src="'.Storage::disk('public')->url('doctors/ruiz.jpg').'" alt="Especialista de', false)
+            ->assertDontSee('dk-doctor-profile', false);
     }
 
     public function test_el_sitemap_omite_equipo_medico_con_un_medico(): void
