@@ -546,6 +546,19 @@ Una cifra se muestra solo si tiene valor **y** etiqueta. Sin ninguna, la franja 
 
 Clave `business_hours`, grupo `contact`, tipo *Texto largo* (un horario por línea). Vacía = no se muestra.
 
+### SEO y aviso legal del pie
+
+Todas son opcionales y se crean en `/admin` → *Ajustes del sitio* → *Crear*, grupo `branding`. Si no existen o están vacías, el sitio funciona como antes. Ninguna lleva dominio: los enlaces y el `Sitemap:` de `/robots.txt` usan el dominio de cada petición.
+
+| Clave | Tipo | Qué hace | Ejemplo de valor |
+|---|---|---|---|
+| `seo_city` | *Texto corto* | Título del home "{clínica} \| Medicina estética en {ciudad}" y, en los datos estructurados, `address.addressLocality` y `areaServed` de la clínica y `areaServed` de cada tratamiento. | `Medellín` |
+| `seo_description` | *Texto largo* | Meta description del home (si no existe, se usa el subtítulo del hero). Se recorta a 160 caracteres por palabra completa; ideal 140–160. | `Medicina estética facial y corporal en Medellín con valoración médica personalizada y resultados naturales.` |
+| `og_image_url` | *Imagen* (o *Texto corto* con una URL) | Imagen al compartir el sitio en WhatsApp/redes. Respaldo: `og_image_url` → logo de la clínica → foto del médico. Las páginas con imagen propia (tratamientos, resultados) siguen usando la suya. Ideal 1200×630 px. | `https://cdn.ejemplo.com/compartir.jpg` |
+| `legal_disclaimer` | *Texto largo* | Descargo médico del pie en todas las páginas públicas (junto al "© {año} {clínica}. Todos los derechos reservados."). Vacío = texto por defecto. | `La información de este sitio es orientativa y no reemplaza una consulta médica. Los resultados varían según cada paciente; todo procedimiento requiere valoración médica previa, explicación de riesgos y consentimiento informado.` |
+
+**robots.txt**: ya no es un archivo en `public/`; lo genera la ruta `GET /robots.txt` con las mismas reglas `Disallow` y la línea `Sitemap: https://<dominio-de-la-petición>/sitemap.xml`. El arranque del contenedor (`scripts/container-start.sh`) quita de la config de nginx un `location = /robots.txt { ... }` si la plantilla de Nixpacks lo trae, para que la petición llegue a Laravel. Después del deploy verifica que `https://<tu-dominio>/robots.txt` responda **200** con la línea `Sitemap:`.
+
 ### Reseñas
 
 Solo se publican reseñas **activas y con enlace a la opinión original** (`source_url`). Las demás quedan en el panel pero no salen en el sitio ni en `/api/home`.
