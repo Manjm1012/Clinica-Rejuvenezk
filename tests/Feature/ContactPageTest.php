@@ -140,7 +140,7 @@ class ContactPageTest extends TestCase
         $this->setting('contact', 'whatsapp_number', '573001234567');
         $contact = route('contact');
 
-        foreach (['/', route('services.index'), route('results'), route('team'), route('faq'), $contact] as $url) {
+        foreach (['/', route('services.index'), route('results'), route('about'), route('faq'), $contact] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
             $this->assertMatchesRegularExpression('#<a href="'.preg_quote($contact, '#').'" class="topbar-cta"#', $html, "CTA del encabezado en {$url}");
             $this->assertStringContainsString('href="'.$contact.'" class="btn btn-primary mobile-nav-cta"', $html, "CTA del menú móvil en {$url}");
