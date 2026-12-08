@@ -124,7 +124,13 @@ class ServiceResource extends Resource
                         ->disk('public')
                         ->visibility('public')
                         ->directory('services/images')
-                        ->imageEditor(),
+                        ->imageEditor()
+                        // Se redimensiona en el navegador antes de subir: máx. 1000 px de ancho, sin ampliar.
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('1000')
+                        ->imageResizeUpscale(false)
+                        ->maxSize(800)
+                        ->helperText('JPG, PNG o WEBP de máx. 800 KB. Se reduce a 1000 px de ancho al subir. Las imágenes ya cargadas no cambian.'),
                     Forms\Components\FileUpload::make('banner_path')
                         ->label('Banner de página')
                         ->image()
