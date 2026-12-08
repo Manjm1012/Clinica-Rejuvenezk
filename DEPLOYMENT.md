@@ -614,3 +614,43 @@ Qué revisa:
 9. **Banners del inicio**: cuántos de los 3 tienen imagen.
 
 Los pendientes se corrigen a mano desde `/admin`. Después, vuelve a ejecutar el comando para confirmar.
+
+### Correcciones de contenido puntuales (`site:fix-content`)
+
+`php artisan site:fix-content` corrige un grupo fijo de datos que la auditoría marca como pendientes. **Por defecto solo simula**: muestra cada cambio como `campo · antes → después` y no escribe nada. Solo escribe si se pasa `--apply`.
+
+Qué corrige. Cada corrección depende del valor actual: si alguien ya lo arregló a mano, no se pisa.
+
+| Grupo (`--only`) | Corrección |
+| --- | --- |
+| `hero` | `hero_subtitle` de más de 210 caracteres → "Medicina estética facial y corporal en Popayán. Valoración personalizada con médico certificado y resultados naturales." |
+| `address` | `address` que dice "Popayan" sin tilde → "Calle 22N #8-50, Barrio Ciudad Jardín, Popayán, Cauca" |
+| `seo` | `seo_city` ("Popayán") y `seo_description`: se crean o rellenan solo si no existen o están vacíos |
+| `names` | Servicio llamado exactamente "Bichectomia" → "Bichectomía" (**el slug y la URL no cambian**). En los videos de la galería, "Toxina Botulinica" → "Toxina Botulínica" dentro del título |
+| `proximamente` | Servicio activo llamado "PRÓXIMAMENTE" (con o sin tilde ni mayúsculas) → se **desactiva**, no se borra |
+| `doctor` | Médico activo "Kevin Maldonado Carbono" → "Dr. Kevin Maldonado Carbono" |
+
+No toca leads, reseñas, pacientes, usuarios, imágenes, credenciales, registro profesional, FAQ, descripciones cortas, `clinic_name` ni la tabla de clínicas. **No borra nada.**
+
+Pasos en Dokploy (*Application → Terminal*):
+
+1. **Haz un respaldo de la base de datos antes de aplicar** (Dokploy → base de datos → *Backups*, o `mysqldump`). Guárdalo fuera del repositorio.
+2. Simula y revisa cada línea `antes → después`:
+   ```bash
+   cd /app && php artisan site:fix-content
+   ```
+3. Si todo está bien, aplica:
+   ```bash
+   cd /app && php artisan site:fix-content --apply
+   ```
+4. Confirma el resultado:
+   ```bash
+   cd /app && php artisan site:audit-content
+   ```
+
+Opciones:
+
+- `--clinic=ID`: corrige esa clínica. Por defecto, la **primera clínica activa**. Nunca toca datos de otra clínica.
+- `--only=hero,address,seo,names,proximamente,doctor`: solo esos grupos (por defecto, todos). Un grupo desconocido cancela la ejecución sin cambiar nada.
+
+Con `--apply`, todo se escribe en una sola transacción. Si una corrección falla, se revierte todo y el comando termina con código 1. En cualquier otro caso termina con 0. Los ajustes se guardan con el modelo `SiteSetting`, que limpia su caché; la caché se vuelve a limpiar al confirmar la transacción, así que el sitio muestra el cambio de inmediato. Ejecutarlo dos veces es seguro: la segunda vez muestra "sin cambios".
