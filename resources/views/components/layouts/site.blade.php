@@ -175,7 +175,7 @@
                     @if (\App\Support\MedicalTeam::hasTeamPage())
                         <a href="{{ route('team') }}" class="dk-footer-legal">Equipo médico</a>
                     @else
-                        <a href="{{ route('results') }}" class="dk-footer-legal">Galería</a>
+                        <a href="{{ route('results') }}" class="dk-footer-legal">Resultados</a>
                     @endif
                     <a href="{{ route('faq') }}" class="dk-footer-legal">Preguntas frecuentes</a>
                     <a href="{{ route('legal.data-policy') }}" class="dk-footer-legal">Política de datos</a>
