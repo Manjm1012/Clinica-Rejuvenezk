@@ -2,14 +2,7 @@
     $brand = \App\Support\SiteBrand::for($settings);
 
     // Datos estructurados: cada médico como Physician.
-    $physicians = $doctors->map(fn ($doctor) => array_filter([
-        '@context' => 'https://schema.org',
-        '@type' => 'Physician',
-        'name' => $doctor->name,
-        'description' => $doctor->specialty,
-        'image' => \App\Support\Media::url($doctor->photo_path),
-        'worksFor' => ['@type' => 'MedicalClinic', 'name' => $brand['clinicName']],
-    ]))->values();
+    $physicians = $doctors->map(fn ($doctor) => \App\Support\MedicalTeam::physicianSchema($doctor, $brand['clinicName']))->values();
 @endphp
 
 <x-layouts.site

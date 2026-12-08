@@ -172,7 +172,11 @@
                     @if ($brand['phone'])<p><a href="tel:{{ preg_replace('/[^\d+]/', '', $brand['phone']) }}">{{ $brand['phone'] }}</a></p>@endif
                     @if ($brand['email'])<p><a href="mailto:{{ $brand['email'] }}">{{ $brand['email'] }}</a></p>@endif
                     <a href="{{ route('services.index') }}" class="dk-footer-legal">Tratamientos</a>
-                    <a href="{{ route('team') }}" class="dk-footer-legal">Equipo médico</a>
+                    @if (\App\Support\MedicalTeam::hasTeamPage())
+                        <a href="{{ route('team') }}" class="dk-footer-legal">Equipo médico</a>
+                    @else
+                        <a href="{{ route('results') }}" class="dk-footer-legal">Galería</a>
+                    @endif
                     <a href="{{ route('faq') }}" class="dk-footer-legal">Preguntas frecuentes</a>
                     <a href="{{ route('legal.data-policy') }}" class="dk-footer-legal">Política de datos</a>
                 </nav>

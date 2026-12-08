@@ -18,7 +18,9 @@
                 </a>
             </div>
 
-            <a href="{{ route('team') }}" class="dk-doctor-chip">
+            {{-- Con un solo médico no hay página de equipo: la tarjeta es informativa, sin enlace. --}}
+            @php($chipTag = \App\Support\MedicalTeam::hasTeamPage() ? 'a' : 'div')
+            <{{ $chipTag }} @if ($chipTag === 'a') href="{{ route('team') }}" @endif class="dk-doctor-chip">
                 <span class="dk-doctor-chip-avatar" aria-hidden="true">
                     @if ($page['doctorPhotoUrl'])
                         <img src="{{ $page['doctorPhotoUrl'] }}" alt="" loading="lazy" decoding="async">
@@ -33,7 +35,7 @@
                         <small class="dk-doctor-chip-reg">Registro profesional {{ $doctor->professional_registration }}</small>
                     @endif
                 </span>
-            </a>
+            </{{ $chipTag }}>
         </div>
 
         @if ($page['heroGallery']->isNotEmpty())

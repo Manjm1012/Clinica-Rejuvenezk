@@ -9,8 +9,10 @@ use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Support\CurrentClinic;
+use App\Support\MedicalTeam;
 use App\Support\PublicSettings;
 use App\View\HomePage;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -34,11 +36,19 @@ class HomeController extends Controller
         return view('home', $data + ['page' => HomePage::build($data)]);
     }
 
+    /** Quiénes somos. Con un solo médico (sin página de equipo) incluye su perfil completo. */
     public function about(): View
     {
+        $hasTeamPage = MedicalTeam::hasTeamPage();
+
         return view('about', [
             'settings' => PublicSettings::all(),
-            'doctor' => Doctor::query()->where('is_active', true)->orderBy('sort_order')->first(),
+            'doctor' => Doctor::query()
+                ->where('is_active', true)
+                ->when(! $hasTeamPage, fn ($query) => $query->with('credentials'))
+                ->orderBy('sort_order')
+                ->first(),
+            'hasTeamPage' => $hasTeamPage,
         ]);
     }
 
@@ -58,9 +68,13 @@ class HomeController extends Controller
         ]);
     }
 
-    /** Equipo médico: todos los médicos activos con su formación. */
-    public function team(): View
+    /** Equipo médico: todos los médicos activos con su formación. Con 0 o 1 médico, a Quiénes somos. */
+    public function team(): View|RedirectResponse
     {
+        if (! MedicalTeam::hasTeamPage()) {
+            return redirect()->route('about', status: 301);
+        }
+
         return view('team', [
             'settings' => PublicSettings::all(),
             'doctors' => Doctor::query()
@@ -108,7 +122,7 @@ class HomeController extends Controller
             ['loc' => route('home'), 'priority' => '1.0'],
             ['loc' => route('services.index'), 'priority' => '0.9'],
             ['loc' => route('results'), 'priority' => '0.8'],
-            ['loc' => route('team'), 'priority' => '0.8'],
+            ...(MedicalTeam::hasTeamPage() ? [['loc' => route('team'), 'priority' => '0.8']] : []),
             ['loc' => route('about'), 'priority' => '0.7'],
             ['loc' => route('contact'), 'priority' => '0.8'],
             ['loc' => route('faq'), 'priority' => '0.6'],
