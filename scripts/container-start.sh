@@ -67,6 +67,18 @@ if ! grep -q "client_max_body_size" "$NGINX_CONF"; then
 fi
 grep -q "client_max_body_size" "$NGINX_CONF" || log "AVISO: no se pudo fijar client_max_body_size (subidas limitadas a 1 MB)"
 
+# robots.txt lo genera Laravel (ruta /robots.txt, ya no hay archivo en public/). Si la plantilla
+# de nginx trae "location = /robots.txt { ... }" (solo sirve el archivo estático), se quita para
+# que la petición llegue a Laravel; si no, /robots.txt respondería 404.
+if grep -q "location = /robots.txt" "$NGINX_CONF"; then
+    sed -i '/location = \/robots\.txt[[:space:]]*{[^}]*}/d' "$NGINX_CONF"
+    if grep -q "location = /robots.txt" "$NGINX_CONF"; then
+        log "AVISO: no se pudo quitar 'location = /robots.txt' de nginx; /robots.txt podría responder 404"
+    else
+        log "nginx: /robots.txt lo atiende Laravel"
+    fi
+fi
+
 # --- 3. Servidor: igual que el inicio por defecto de Nixpacks ---
 log "Iniciando php-fpm y nginx"
 php-fpm -y "$ASSETS_DIR/php-fpm.conf" &
