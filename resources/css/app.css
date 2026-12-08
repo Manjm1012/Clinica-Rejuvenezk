@@ -2751,6 +2751,28 @@ a {
     color: var(--text-secondary);
 }
 
+/* Pie legal: descargo médico (branding.legal_disclaimer) y copyright. Discreto, ≥12px en móvil. */
+.dk-footer-bottom {
+    display: grid;
+    gap: 6px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(201, 169, 110, 0.28);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.55;
+}
+
+.dk-footer-bottom p {
+    margin: 0;
+    max-width: 80ch;
+    overflow-wrap: break-word;
+}
+
+.dk-footer-copy {
+    font-weight: 600;
+}
+
 .footer-brand-lockup {
     display: inline-flex;
     align-items: center;
@@ -5294,34 +5316,35 @@ p {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    padding: 24px;
+    gap: 16px;
+    padding: 28px 22px;
     text-align: center;
     background:
-        radial-gradient(circle at 50% 38%, rgba(198, 160, 98, 0.28), transparent 58%),
-        linear-gradient(160deg, #3d2025 0%, #2b161a 100%);
+        radial-gradient(circle at 50% 30%, rgba(198, 160, 98, 0.30), transparent 62%),
+        linear-gradient(165deg, #4a2a2f 0%, #2b161a 62%, #1f1013 100%);
 }
 
-.dk-svc-media-mono {
-    display: grid;
-    place-items: center;
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    border: 1px solid rgba(198, 160, 98, 0.6);
-    font-family: var(--font-serif);
-    font-size: 2.2rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: #e6cf9f;
+/* Filete dorado sobre el nombre: el bloque se lee como diseño, no como imagen que falta. */
+.dk-svc-media-empty::before {
+    content: "";
+    width: 44px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #c6a062, transparent);
 }
 
 .dk-svc-media-name {
-    max-width: 22ch;
+    max-width: 18ch;
     font-family: var(--font-serif);
-    font-size: 1.15rem;
-    line-height: 1.3;
-    color: rgba(245, 237, 224, 0.85);
+    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: #f3e6cf;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

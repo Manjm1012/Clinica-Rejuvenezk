@@ -116,6 +116,24 @@ class HomeController extends Controller
         ]);
     }
 
+    /** Rutas privadas que los buscadores no deben rastrear (antes en public/robots.txt). */
+    private const ROBOTS_DISALLOW = ['/admin', '/medico', '/mi-cuenta', '/formulas', '/ingresar', '/registro'];
+
+    /** robots.txt dinámico: el Sitemap usa el dominio de la petición, sin dominio fijo. */
+    public function robots(): Response
+    {
+        $lines = ['User-agent: *'];
+
+        foreach (self::ROBOTS_DISALLOW as $path) {
+            $lines[] = 'Disallow: '.$path;
+        }
+
+        $lines[] = '';
+        $lines[] = 'Sitemap: '.url('/sitemap.xml');
+
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
     public function sitemap(): Response
     {
         $urls = collect([

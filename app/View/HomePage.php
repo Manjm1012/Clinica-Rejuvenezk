@@ -4,8 +4,8 @@ namespace App\View;
 
 use App\Models\GalleryItem;
 use App\Support\Media;
+use App\Support\Text;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 /**
  * Datos derivados de la portada (antes: 400 líneas de @php dentro de home.blade.php).
@@ -52,7 +52,7 @@ class HomePage
             'hero' => [
                 'kicker' => $settings['hero_kicker'] ?? 'Medicina estética avanzada',
                 'title' => static::publicText($settings['hero_title'] ?? null, 'Rejuvenecimiento facial con resultados naturales.'),
-                'subtitle' => Str::limit(static::publicText($settings['hero_subtitle'] ?? null, self::DEFAULT_SUBTITLE), 210, '...'),
+                'subtitle' => Text::excerpt(static::publicText($settings['hero_subtitle'] ?? null, self::DEFAULT_SUBTITLE), 210),
                 'primaryCta' => $settings['hero_primary_cta'] ?? 'Reservar valoración',
                 'image' => $doctorPhotoUrl,
             ],
