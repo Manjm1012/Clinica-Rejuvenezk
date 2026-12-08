@@ -201,13 +201,13 @@ Si vas a usar MySQL, no montes `database/database.sqlite` como estrategia princi
 Las imágenes, videos y logos del disco `public` se enlazan como `{APP_URL}/storage/...` (`config/filesystems.php`). nginx los sirve **directo**, sin pasar por PHP, con soporte nativo de `Range` (los videos empiezan a reproducirse sin descargarse completos y no ocupan procesos de php-fpm).
 
 - **Requiere el symlink `public/storage` → `storage/app/public`.** Lo crea `scripts/container-start.sh` en cada arranque (`scripts/deploy/storage-link.php`) si no existe. Sin él, las imágenes y videos responden 404.
-- **Cabeceras de seguridad:** el arranque agrega a nginx un `location ^~ /storage/` con `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` (un SVG subido desde el panel no puede ejecutar scripts si se abre directo), `Cache-Control: public, max-age=86400`; además no ejecuta PHP ni sirve archivos ocultos bajo `/storage`. Se valida con `nginx -t`; si falla, se deja la config original y el log del arranque muestra `AVISO: no se pudo agregar 'location ^~ /storage/'`.
+- **Cabeceras de seguridad:** el arranque agrega a nginx un `location ^~ /storage/` con `X-Content-Type-Options: nosniff` y `Cache-Control: public, max-age=86400` para todos los archivos. **Solo los SVG** (`location ~* \.svg$` anidado) llevan además `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`, para que un SVG subido desde el panel no ejecute scripts si se abre directo; al resto (imágenes, videos, PDFs abiertos directo) no se le aplica. Además no ejecuta PHP ni sirve archivos ocultos bajo `/storage`. Se valida con `nginx -t`; si falla, se deja la config original y el log del arranque muestra `AVISO: no se pudo agregar 'location ^~ /storage/'`.
 - **`/media/{path}` sigue funcionando como respaldo** (`PublicMediaController`): enlaces viejos, URLs guardadas en la base y la fórmula imprimible. Las rutas guardadas con prefijo `media/` o `storage/`, o como URL absoluta del propio sitio con `/media/` o `/storage/`, se normalizan a `/storage`.
 - **Después del deploy**, abre una imagen y un video del home y verifica:
-  - `curl -I https://<tu-dominio>/storage/<ruta-de-una-imagen>` → `200`, con `Content-Security-Policy` y **sin** cabeceras de PHP/Laravel (p. ej. sin `Set-Cookie`).
+  - `curl -I https://<tu-dominio>/storage/<ruta-de-una-imagen>` → `200`, con `X-Content-Type-Options: nosniff` y **sin** cabeceras de PHP/Laravel (p. ej. sin `Set-Cookie`). Si hay algún `.svg` subido, su respuesta debe traer además `Content-Security-Policy`.
   - `curl -I -H "Range: bytes=0-1023" https://<tu-dominio>/storage/<ruta-de-un-video>.mp4` → `206 Partial Content`.
   - En el log del arranque: `nginx: /storage servido directo con cabeceras de seguridad`.
-- Imágenes de tratamientos (*Servicios → Imagen principal*): se reducen en el navegador a 1000 px de ancho antes de subir y el archivo original debe pesar **máx. 800 KB** (FilePond valida el original). Las imágenes ya cargadas no cambian.
+- Imágenes de tratamientos (*Servicios → Imagen principal*): se reducen en el navegador a 1000 px de ancho antes de subir y el archivo original puede pesar **máx. 5 MB** (FilePond valida el original; lo que se sube ya va reducido). Las imágenes ya cargadas no cambian.
 
 ### Recomendacion operativa
 
