@@ -153,7 +153,7 @@ class MediaStaticTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::test(CreateService::class)->assertFormFieldExists('image_path', function (FileUpload $field): bool {
-            return $field->getMaxSize() === 800
+            return $field->getMaxSize() === 5120
                 && (string) $field->getImageResizeTargetWidth() === '1000'
                 && $field->getImageResizeMode() === 'contain'
                 && $field->getImageResizeUpscale() === false;

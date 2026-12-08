@@ -129,8 +129,8 @@ class ServiceResource extends Resource
                         ->imageResizeMode('contain')
                         ->imageResizeTargetWidth('1000')
                         ->imageResizeUpscale(false)
-                        ->maxSize(800)
-                        ->helperText('JPG, PNG o WEBP de máx. 800 KB. Se reduce a 1000 px de ancho al subir. Las imágenes ya cargadas no cambian.'),
+                        ->maxSize(5120)
+                        ->helperText('JPG, PNG o WEBP de máx. 5 MB. Se reduce a 1000 px de ancho al subir.'),
                     Forms\Components\FileUpload::make('banner_path')
                         ->label('Banner de página')
                         ->image()
