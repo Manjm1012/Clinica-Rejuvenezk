@@ -7,11 +7,9 @@
     <a href="{{ route('services.index') }}" class="{{ request()->routeIs('services.*') ? 'is-active' : '' }}">Servicios</a>
 @endif
 <a href="{{ route('results') }}" class="{{ request()->routeIs('results') ? 'is-active' : '' }}">Resultados</a>
-{{-- Con 2+ médicos activos hay página de equipo; con 0 o 1, ese lugar del menú lleva a la galería. --}}
+{{-- "Equipo médico" solo con 2+ médicos activos; con 0 o 1 no hay página de equipo ni enlace extra. --}}
 @if (\App\Support\MedicalTeam::hasTeamPage())
     <a href="{{ route('team') }}" class="{{ request()->routeIs('team') ? 'is-active' : '' }}">Equipo médico</a>
-@else
-    <a href="{{ route('results') }}" class="{{ request()->routeIs('results') ? 'is-active' : '' }}">Galería</a>
 @endif
 <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'is-active' : '' }}" @if(request()->routeIs('contact')) aria-current="page" @endif>Contacto</a>
 @if ($withAccount ?? true)
