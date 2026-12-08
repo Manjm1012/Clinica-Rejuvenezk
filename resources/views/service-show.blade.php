@@ -1,10 +1,35 @@
-@php($serviceImage = \App\Support\Media::url($service->banner_path) ?? \App\Support\Media::url($service->image_path))
+@php
+    $serviceImage = \App\Support\Media::url($service->banner_path) ?? \App\Support\Media::url($service->image_path);
+    $serviceDescription = $service->short_description ?: strip_tags((string) $service->description);
+    $brand = \App\Support\SiteBrand::for($settings);
+
+    // Datos estructurados del tratamiento. Sin precios ni valoraciones: solo datos reales del panel.
+    $serviceSchema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Service',
+        'name' => $service->name,
+        'description' => \App\Support\Text::excerpt($serviceDescription, 300) ?: null,
+        'url' => route('services.show', $service),
+        'image' => $serviceImage,
+        'serviceType' => $service->category?->name,
+        'provider' => array_filter([
+            '@type' => 'MedicalClinic',
+            'name' => $brand['clinicName'],
+            'url' => route('home'),
+        ]),
+        'areaServed' => $brand['seoCity'] ? ['@type' => 'City', 'name' => $brand['seoCity']] : null,
+    ]);
+@endphp
 <x-layouts.site
     :settings="$settings"
     :title="$service->name . ' | ' . $settings['clinic_name']"
-    :description="$service->short_description ?: strip_tags((string) $service->description)"
+    :description="$serviceDescription"
     :image="$serviceImage"
 >
+    @push('head')
+        <script type="application/ld+json">{!! json_encode($serviceSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @endpush
+
     <main>
         <section class="container detail-hero">
             <div>

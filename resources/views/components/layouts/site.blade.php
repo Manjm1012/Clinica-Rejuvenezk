@@ -10,8 +10,10 @@
     $brand = \App\Support\SiteBrand::for($settings);
     $clinicName = $brand['clinicName'];
     $pageTitle = $title ?? ($clinicName.' | Medicina estética');
-    $pageDescription = \Illuminate\Support\Str::limit(trim(strip_tags((string) ($description ?? \App\View\HomePage::publicText($settings['hero_subtitle'] ?? null, 'Medicina estética con criterio médico y resultados naturales.')))), 160, '…');
-    $pageImage = $image ?? $brand['doctorPhotoUrl'] ?? $brand['logoUrl'];
+    $pageDescription = \App\Support\Text::excerpt($description ?? \App\View\HomePage::publicText($settings['hero_subtitle'] ?? null, 'Medicina estética con criterio médico y resultados naturales.'), 160);
+    // Imagen al compartir: la propia de la página (servicio, resultados...) o la del sitio
+    // (og_image_url → logo → foto del médico).
+    $pageImage = $image ?? $brand['shareImage'];
     $onHome = request()->routeIs('home');
     $isLanding = str_contains($bodyClass, 'landing-body');
 
@@ -25,7 +27,13 @@
         'logo' => $brand['logoUrl'],
         'telephone' => $brand['phone'] ?: null,
         'email' => $brand['email'] ?: null,
-        'address' => $brand['address'] ? ['@type' => 'PostalAddress', 'streetAddress' => $brand['address'], 'addressCountry' => 'CO'] : null,
+        'address' => ($brand['address'] || $brand['seoCity']) ? array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => $brand['address'] ?: null,
+            'addressLocality' => $brand['seoCity'],
+            'addressCountry' => 'CO',
+        ]) : null,
+        'areaServed' => $brand['seoCity'] ? ['@type' => 'City', 'name' => $brand['seoCity']] : null,
         'sameAs' => collect($brand['social'])->pluck('url')->values()->all() ?: null,
     ]);
 @endphp
@@ -180,6 +188,11 @@
                     <a href="{{ route('faq') }}" class="dk-footer-legal">Preguntas frecuentes</a>
                     <a href="{{ route('legal.data-policy') }}" class="dk-footer-legal">Política de datos</a>
                 </nav>
+            </div>
+
+            <div class="container dk-footer-bottom">
+                <p class="dk-footer-disclaimer">{{ $brand['legalDisclaimer'] }}</p>
+                <p class="dk-footer-copy">© {{ now()->year }} {{ $clinicName }}. Todos los derechos reservados.</p>
             </div>
         </footer>
     </div>
