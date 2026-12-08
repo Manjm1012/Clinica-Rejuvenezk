@@ -87,6 +87,24 @@ class SiteAuditContentTest extends TestCase
         $this->assertSame([$byName->id, $byEmail->id], $leads['details']['ids']);
     }
 
+    public function test_detecta_ejemplo_y_example_como_palabras_completas_sin_falsos_positivos(): void
+    {
+        $seeded = $this->make(Lead::class, ['name' => 'Lead de ejemplo', 'phone' => '1', 'email' => 'lead@example.com', 'status' => 'new']);
+        $byEmail = $this->make(Lead::class, ['name' => 'Rosa', 'phone' => '2', 'email' => 'rosa@EXAMPLE.org', 'status' => 'new']);
+        $accented = $this->make(Lead::class, ['name' => 'Paciente EJÉMPLO', 'phone' => '3', 'status' => 'new']);
+        // Contienen las letras pero no la palabra: no deben marcarse.
+        $this->make(Lead::class, ['name' => 'Celeste Testa', 'phone' => '4', 'email' => 'celeste@ejemplos-reales.co', 'status' => 'new']);
+        $this->make(Lead::class, ['name' => 'Demóstenes', 'phone' => '5', 'email' => 'contest@examples.co', 'status' => 'new']);
+
+        $testimonial = $this->make(Testimonial::class, ['patient_name' => 'Reseña de Ejemplo', 'content' => 'x', 'rating' => 5, 'is_active' => true]);
+        $this->make(Testimonial::class, ['patient_name' => 'Ernesto Testón', 'content' => 'x', 'rating' => 5, 'is_active' => true]);
+
+        [, $report] = $this->audit();
+
+        $this->assertSame([$seeded->id, $byEmail->id, $accented->id], $this->check($report, 'demo_leads')['details']['ids']);
+        $this->assertSame([$testimonial->id], $this->check($report, 'demo_testimonials')['details']['ids']);
+    }
+
     public function test_servicio_activo_sin_imagen_o_con_archivo_inexistente(): void
     {
         Storage::disk('public')->put('services/ok.jpg', 'imagen');

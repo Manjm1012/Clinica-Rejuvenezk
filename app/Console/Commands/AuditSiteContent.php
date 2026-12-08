@@ -50,6 +50,9 @@ class AuditSiteContent extends Command
         'aplicacion' => 'aplicación', 'laser' => 'láser',
     ];
 
+    /** Palabras completas que delatan reseñas o leads de ejemplo (nombre o correo). */
+    private const DEMO_WORDS = ['demo', 'test', 'ejemplo', 'example'];
+
     private const SUSPICIOUS_WORDS = ['proximamente', 'demo', 'test', 'lorem'];
 
     private const HERO_SUBTITLE_MAX = 210;
@@ -120,29 +123,36 @@ class AuditSiteContent extends Command
 
     private function demoChecks(int $clinicId): array
     {
+        // Se filtra en PHP (no con LIKE) para buscar palabras completas sin tildes ni mayúsculas:
+        // "Celeste" o "Testosterona" no cuentan; "Lead de ejemplo" o "lead@example.com" sí.
         $testimonials = $this->scoped(Testimonial::class, $clinicId)
-            ->whereRaw('LOWER(patient_name) LIKE ?', ['%demo%'])
-            ->orderBy('id')->pluck('id')->all();
+            ->select(['id', 'patient_name'])->orderBy('id')->cursor()
+            ->filter(fn ($t) => $this->isDemoText($t->patient_name))
+            ->pluck('id')->values()->all();
 
         $leads = $this->scoped(Lead::class, $clinicId)
-            ->where(function (Builder $query): void {
-                foreach (['demo', 'test'] as $word) {
-                    $query->orWhereRaw('LOWER(name) LIKE ?', ["%{$word}%"])
-                        ->orWhereRaw('LOWER(email) LIKE ?', ["%{$word}%"]);
-                }
-            })
-            ->orderBy('id')->pluck('id')->all();
+            ->select(['id', 'name', 'email'])->orderBy('id')->cursor()
+            ->filter(fn ($l) => $this->isDemoText($l->name) || $this->isDemoText($l->email))
+            ->pluck('id')->values()->all();
 
         return [
             $this->check('Datos de ejemplo', 'demo_testimonials',
                 $testimonials === [],
-                $testimonials === [] ? 'Sin reseñas de ejemplo.' : count($testimonials).' reseña(s) con "Demo" en el nombre.',
+                $testimonials === [] ? 'Sin reseñas de ejemplo.' : count($testimonials).' reseña(s) con "demo", "test", "ejemplo" o "example" en el nombre.',
                 ['ids' => $testimonials]),
             $this->check('Datos de ejemplo', 'demo_leads',
                 $leads === [],
-                $leads === [] ? 'Sin leads de prueba.' : count($leads).' lead(s) con "Demo" o "test" en nombre o email.',
+                $leads === [] ? 'Sin leads de prueba.' : count($leads).' lead(s) con "demo", "test", "ejemplo" o "example" en nombre o email.',
                 ['ids' => $leads]),
         ];
+    }
+
+    /** Contiene alguna palabra de DEMO_WORDS como palabra completa (sin tildes ni mayúsculas). */
+    private function isDemoText(?string $text): bool
+    {
+        $plain = Str::lower(Str::ascii((string) $text));
+
+        return (bool) preg_match('/(?<![a-z0-9])('.implode('|', self::DEMO_WORDS).')(?![a-z0-9])/', $plain);
     }
 
     /* ------------------------------------------------------------------ 2. Nombres */

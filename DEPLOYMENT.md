@@ -603,7 +603,7 @@ Siempre termina con código 0, aunque haya pendientes: es un informe, no rompe n
 
 Qué revisa:
 
-1. **Datos de ejemplo**: reseñas con "Demo" en el nombre, y leads con "Demo" o "test" en el nombre o el email (con sus IDs).
+1. **Datos de ejemplo**: reseñas y leads con las palabras completas "demo", "test", "ejemplo" o "example" en el nombre (o en el email, en los leads), sin importar tildes ni mayúsculas, con sus IDs. "Celeste" o "Testosterona" no cuentan; "Lead de ejemplo" y "lead@example.com" sí.
 2. **Nombres**: compara `clinic_name` (ajustes), el nombre de la clínica, el título del encabezado y el médico activo, sin tildes, mayúsculas ni "Dr./Dra.". Avisa si parecen dos personas distintas.
 3. **Servicios activos**: sin imagen (o con el archivo borrado del disco), descripción corta vacía o de más de 120 caracteres, y nombres sospechosos (PRÓXIMAMENTE, demo, test, lorem).
 4. **Tildes**: nombres de servicios y títulos de galería con palabras comunes sin tilde (bichectomia, botulinica, popayan, estetica, cirugia…). Es solo una sugerencia; no se corrige nada.
