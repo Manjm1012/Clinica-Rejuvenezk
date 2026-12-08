@@ -2187,7 +2187,8 @@ a {
 .results-video-media {
     position: absolute;
     inset: 0;
-    background: #000;
+    /* Mientras carga el primer cuadro: degradado de marca en vez de negro puro. */
+    background: linear-gradient(135deg, #0f0f10 0%, #221b1a 45%, #9b8860 100%);
     overflow: hidden;
 }
 

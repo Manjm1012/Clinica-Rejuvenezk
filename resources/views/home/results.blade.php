@@ -44,7 +44,7 @@
                                         allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                         allowfullscreen></iframe>
                             @else
-                                <video controls preload="metadata" playsinline poster="{{ $video['poster'] ?? '' }}">
+                                <video controls preload="metadata" playsinline @if (! empty($video['poster'])) poster="{{ $video['poster'] }}" @endif>
                                     <source src="{{ $video['url'] }}">
                                 </video>
                                 <button type="button" class="results-video-play-overlay" aria-label="Reproducir video {{ $video['title'] }}">

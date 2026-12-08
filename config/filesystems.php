@@ -41,7 +41,10 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/media',
+            // nginx sirve los archivos directo desde public/storage (symlink a storage/app/public),
+            // con soporte de Range para videos. /media/{path} (PublicMediaController) queda como
+            // respaldo para enlaces viejos. Ver DEPLOYMENT.md.
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

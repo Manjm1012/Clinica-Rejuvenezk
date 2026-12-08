@@ -87,6 +87,7 @@ class AdminPanelProvider extends PanelProvider
             ->orderBy('id')
             ->value('logo_path');
 
-        return $logoPath ? route('media.public', ['path' => ltrim($logoPath, '/')]) : null;
+        // Logo público: URL estática (/storage); null si el archivo no existe.
+        return \App\Support\Media::url($logoPath);
     }
 }
