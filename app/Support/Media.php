@@ -110,8 +110,14 @@ class Media
             'label' => $item->service?->name ?: 'Caso real',
         ];
 
-        if (! filter_var($raw, FILTER_VALIDATE_URL)) {
-            return $base + ['url' => Storage::disk('public')->url(ltrim($raw, '/')), 'is_iframe' => false, 'poster' => self::VIDEO_POSTER];
+        // Archivo propio (ruta relativa o URL del propio sitio con /storage/ o /media/): URL estática
+        // con #t=0.1 y sin póster genérico, para que el navegador muestre el primer cuadro.
+        // Rutas viejas con prefijo ("media/...", "storage/...") se normalizan.
+        $isOwnFile = ! filter_var($raw, FILTER_VALIDATE_URL) || str_contains($raw, '/storage/') || str_contains($raw, '/media/');
+        $normalized = $isOwnFile ? static::normalize($raw) : null;
+
+        if ($normalized !== null && (! filter_var($raw, FILTER_VALIDATE_URL) || Storage::disk('public')->exists($normalized))) {
+            return $base + ['url' => Storage::disk('public')->url($normalized).'#t=0.1', 'is_iframe' => false, 'poster' => null];
         }
 
         $host = strtolower((string) parse_url($raw, PHP_URL_HOST));

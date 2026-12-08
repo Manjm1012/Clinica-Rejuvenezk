@@ -41,6 +41,7 @@ class HomeBanners extends Page
             return null;
         }
 
-        return route('media.public', ['path' => ltrim($path, '/')]);
+        // Imagen pública: URL estática (/storage), igual que en el sitio.
+        return \App\Support\Media::resolve($path);
     }
 }

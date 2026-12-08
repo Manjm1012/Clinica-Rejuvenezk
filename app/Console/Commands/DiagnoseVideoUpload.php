@@ -21,7 +21,7 @@ class DiagnoseVideoUpload extends Command
         $publicDisk = Storage::disk('public');
         $this->line("   Root path: " . Storage::disk('public')->path(''));
         $this->line("   App URL: " . config('app.url'));
-        $this->line("   Media URL base: " . config('app.url') . '/media');
+        $this->line("   Media URL base: " . rtrim(Storage::disk('public')->url(''), '/'));
         $this->line('');
 
         // 2. List all video files in storage
@@ -50,7 +50,7 @@ class DiagnoseVideoUpload extends Command
             foreach ($videos as $video) {
                 $this->line("   ID: {$video->id}");
                 $this->line("   Video URL: {$video->video_url}");
-                $this->line("   Full media URL: " . config('app.url') . "/media/{$video->video_url}");
+                $this->line("   Full media URL: " . Storage::disk('public')->url($video->video_url));
                 
                 // Check if file exists
                 $exists = Storage::disk('public')->exists($video->video_url);
@@ -69,7 +69,7 @@ class DiagnoseVideoUpload extends Command
         $this->info('🌐 URL Accessibility Test:');
         if (!$videos->isEmpty()) {
             $firstVideo = $videos->first();
-            $testUrl = config('app.url') . "/media/{$firstVideo->video_url}";
+            $testUrl = Storage::disk('public')->url($firstVideo->video_url);
             $this->line("   Testing URL: {$testUrl}");
             $this->line("   To verify: Open this URL in browser or use curl:");
             $this->line("   $ curl -I '{$testUrl}'");
@@ -100,7 +100,7 @@ class DiagnoseVideoUpload extends Command
         $this->info('🧪 Browser Console Test:');
         if (!$videos->isEmpty()) {
             $firstVideo = $videos->first();
-            $testUrl = config('app.url') . "/media/{$firstVideo->video_url}";
+            $testUrl = Storage::disk('public')->url($firstVideo->video_url);
             $this->line("   In browser F12 console, run:");
             $this->line("   fetch('{$testUrl}').then(r => console.log(r.status, r.headers.get('content-type')))");
             $this->line('');
