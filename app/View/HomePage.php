@@ -4,6 +4,7 @@ namespace App\View;
 
 use App\Models\GalleryItem;
 use App\Support\Media;
+use App\Support\SiteBrand;
 use App\Support\Text;
 use Illuminate\Support\Collection;
 
@@ -143,9 +144,9 @@ class HomePage
         $fallbacks = collect($fallbackImages)->filter()->values();
 
         return collect([
-            ['kicker' => 'Medicina estética', 'title' => 'Resultados naturales con criterio médico', 'text' => 'Valoración personalizada y protocolos diseñados para tu rostro.', 'key' => 'home_banner_1_image'],
-            ['kicker' => 'Tecnología avanzada', 'title' => 'Tratamientos seguros y progresivos', 'text' => 'Combinamos diagnóstico, precisión clínica y seguimiento cercano.', 'key' => 'home_banner_2_image'],
-            ['kicker' => 'Atención profesional', 'title' => 'Plan integral para armonizar tu belleza', 'text' => 'Una experiencia estética clara, elegante y enfocada en confianza.', 'key' => 'home_banner_3_image'],
+            ['title' => 'Resultados naturales con criterio médico', 'text' => 'Valoración personalizada y protocolos diseñados para tu rostro.', 'cta' => 'Conocer al doctor', 'url' => route('about'), 'key' => 'home_banner_1_image'],
+            ['title' => 'Tratamientos seguros y progresivos', 'text' => 'Combinamos diagnóstico, precisión clínica y seguimiento cercano.', 'cta' => 'Ver tratamientos', 'url' => route('services.index'), 'key' => 'home_banner_2_image'],
+            ['title' => 'Plan integral para armonizar tu belleza', 'text' => 'Una experiencia estética clara, elegante y enfocada en confianza.', 'cta' => self::DEFAULT_CTA, 'url' => SiteBrand::contactUrl(), 'key' => 'home_banner_3_image'],
         ])->map(fn (array $banner, int $i) => [
             ...$banner,
             'image' => Media::resolve($settings[$banner['key']] ?? null) ?? $fallbacks[$i] ?? $fallbacks->first(),

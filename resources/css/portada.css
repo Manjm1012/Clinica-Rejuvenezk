@@ -191,7 +191,28 @@ body.pt-body { color: var(--pt-ink); background: var(--pt-paper); }
 .pt-body main > .section { padding: 120px 0 0; background: none; }
 .pt-body main > .section::before, .pt-body main > .section::after { display: none; }
 .pt-body .banners-carousel-wrap.dk-promos { width: calc(100% - 2 * var(--pt-x)); margin: 110px auto 0; }
-.pt-body .dk-promos .banner-slide-media { border-radius: 40px; box-shadow: var(--pt-shadow-lg); }
+
+/* Banners: una tarjeta clara con la foto a un lado y el texto con botón al otro.
+   Las imágenes del panel son piezas de 1200x525 con la persona a la izquierda y el logo al centro:
+   el encuadre (proporción + zoom desde la izquierda) deja solo a la persona. */
+.pt-body .dk-promos .banners-carousel { overflow: hidden; border-radius: 40px; background: radial-gradient(70% 110% at 100% 0, #f6e9cc 0, transparent 62%), var(--pt-sage); box-shadow: var(--pt-shadow-lg); }
+.pt-body .dk-promos .banners-carousel:focus-visible { border-radius: 40px; }
+.pt-body .dk-promos .banner-slide { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 76px); padding: 14px; transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
+.pt-body .dk-promos .banner-slide.active { transition: opacity 0.6s ease 0.2s, visibility 0s; }
+.pt-body .dk-promos .banner-slide-media { width: auto; height: clamp(360px, 33vw, 440px); max-height: none; aspect-ratio: 1.12; border-radius: 28px; box-shadow: none; background: #dfe5d8; }
+.pt-body .dk-promos .banner-slide-media::after { background: linear-gradient(180deg, rgba(236, 211, 162, 0.16), rgba(52, 80, 47, 0.2)); }
+.pt-body .dk-promos .banner-slide[data-slide] img { object-position: left top; transform: scale(1.27); transform-origin: left top; filter: sepia(0.24) saturate(1.14) brightness(1.03); }
+.pt-body .dk-promos .banner-slide-overlay { position: static; display: block; width: auto; margin: 0; padding: 20px 40px 96px 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; color: var(--pt-ink); }
+.pt-body .dk-promos .banner-slide-overlay strong { display: block; font-size: clamp(2.1rem, 3.5vw, 3.2rem); line-height: 1; letter-spacing: -0.018em; text-wrap: balance; color: inherit; }
+.pt-body .dk-promos .banner-slide-overlay p { display: block; max-width: 40ch; margin: 18px 0 28px; overflow: visible; color: var(--pt-muted); font-size: 1.02rem; line-height: 1.65; }
+
+/* app.css convierte en etiqueta todo <span> del texto: aquí el único es el del botón. */
+.pt-body .dk-promos .banner-slide-overlay .pt-btn > span { all: unset; }
+.pt-promo-nav { position: absolute; right: 34px; bottom: 30px; z-index: 4; display: flex; align-items: center; gap: 8px; }
+.pt-body .dk-promos .banner-control { position: static; display: flex; width: 46px; height: 46px; border: 0; background: #fff; box-shadow: var(--pt-shadow); color: var(--pt-green); transform: none; }
+.pt-body .dk-promos .banner-control:hover { background: var(--pt-green); color: #fff; }
+.pt-body .dk-promos .banner-indicators { gap: 0; margin: 0; }
+.pt-body .dk-promos .banner-indicator { width: 32px; height: 44px; }
 
 /* Cierre y pie ----------------------------------------------------------- */
 .pt-closing { display: grid; grid-template-columns: 1fr 1fr; align-items: center; margin: 120px 12px 0; border-radius: 40px; color: #fff; background: radial-gradient(55% 90% at 85% 50%, #66783f, transparent 72%), linear-gradient(140deg, #1b2c17, #2d4727); }
@@ -261,10 +282,25 @@ body.pt-body { color: var(--pt-ink); background: var(--pt-paper); }
 
     .pt-body main > .section { padding-top: 60px; }
     .pt-body .banners-carousel-wrap.dk-promos { margin-top: 44px; }
-    .pt-body .dk-promos .banner-slide-media { border-radius: 26px; }
+    .pt-body .dk-promos .banners-carousel, .pt-body .dk-promos .banners-carousel:focus-visible { border-radius: 32px; }
+    .pt-body .dk-promos .banner-slide { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 24px; padding: 10px; }
+    .pt-body .dk-promos .banner-slide-media { width: 100%; height: auto; border-radius: 24px; }
+    .pt-body .dk-promos .banner-slide-overlay { padding: 0 14px 84px; }
+    .pt-body .dk-promos .banner-slide-overlay p { margin: 12px 0 20px; font-size: 1rem; }
+    .pt-body .dk-promos .pt-btn { width: 100%; }
+    .pt-promo-nav { right: 0; bottom: 18px; left: 0; justify-content: center; }
     .pt-closing { grid-template-columns: 1fr; margin: 100px 8px 0; border-radius: 32px; }
     .pt-closing > img { order: -1; width: calc(100% - 40px); height: 360px; margin: -36px 20px 0; border-radius: 28px; }
     .pt-closing > div { padding: 36px 22px 44px; }
+}
+
+/* Tableta vertical: el banner conserva la foto al lado del texto */
+@media (min-width: 600px) and (max-width: 900px) {
+    .pt-body .dk-promos .banner-slide { grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: 28px; }
+    .pt-body .dk-promos .banner-slide-media { width: auto; height: 330px; aspect-ratio: 0.95; }
+    .pt-body .dk-promos .banner-slide-overlay { padding: 10px 20px 72px 0; }
+    .pt-body .dk-promos .banner-slide-overlay strong { font-size: 1.9rem; }
+    .pt-promo-nav { right: 22px; left: auto; }
 }
 
 /* Barra inferior móvil (todo el sitio público): cápsula flotante */

@@ -63,6 +63,11 @@ class HeaderAndBannersTest extends TestCase
         foreach ($overlays[1] as $overlay) {
             $this->assertStringNotContainsString('banner-indicator', $overlay);
         }
+
+        // Cada banner lleva a una página.
+        foreach (['about', 'services.index', 'contact'] as $i => $route) {
+            $this->assertStringContainsString('href="'.route($route).'" class="pt-btn"', $overlays[1][$i]);
+        }
     }
 
     public function test_con_un_solo_banner_no_hay_flechas_ni_puntos(): void

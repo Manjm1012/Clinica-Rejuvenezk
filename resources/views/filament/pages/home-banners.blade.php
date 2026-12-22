@@ -37,7 +37,7 @@
                             data-preview-id="banner-preview-{{ $slot }}"
                         >
 
-                        <p class="mt-2 text-xs text-gray-500">Formatos permitidos: JPG, PNG o WebP. Se comprime automáticamente a 1200x525 antes de subir.</p>
+                        <p class="mt-2 text-xs text-gray-500">Formatos permitidos: JPG, PNG o WebP. Se comprime automáticamente a 1200x525 antes de subir. En la portada se ve la parte izquierda de la imagen: ubica ahí a la persona y no pongas texto ni logo.</p>
                         <p id="banner-preview-{{ $slot }}" class="mt-1 text-xs text-gray-500"></p>
                     </div>
                 @endforeach

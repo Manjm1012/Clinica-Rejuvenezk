@@ -1,6 +1,6 @@
-{{-- Banners promocionales (editables en Configuración → Banners Home).
-     Escritorio: texto sobre la imagen y flechas a los lados. Móvil: texto debajo de la imagen,
-     sin flechas (deslizar + puntos). Los puntos van siempre fuera del bloque de texto.
+{{-- Banners promocionales (imágenes editables en Configuración → Banners Home).
+     Cada diapositiva es una tarjeta: foto encuadrada a la izquierda y texto con botón al lado (debajo en móvil).
+     El encuadre muestra la parte izquierda de la imagen (ver portada.css). Los controles van fuera del bloque de texto.
      Teclado (← →), deslizamiento y reproducción automática en resources/js/app.js. --}}
 @php($banners = $page['promoBanners']->filter(fn ($banner) => ! empty($banner['image']))->values())
 @if ($banners->isNotEmpty())
@@ -18,21 +18,23 @@
                                  loading="lazy" decoding="async" onerror="this.remove()">
                         </div>
                         <div class="banner-slide-overlay">
-                            <span>{{ $banner['kicker'] }}</span>
                             <strong>{{ $banner['title'] }}</strong>
                             <p>{{ $banner['text'] }}</p>
+                            <x-pt-button :href="$banner['url']">{{ $banner['cta'] }}</x-pt-button>
                         </div>
                     </article>
                 @endforeach
             </div>
 
             @if ($banners->count() > 1)
-                <button type="button" class="banner-control banner-prev" aria-label="Banner anterior"><span aria-hidden="true">‹</span></button>
-                <button type="button" class="banner-control banner-next" aria-label="Banner siguiente"><span aria-hidden="true">›</span></button>
-                <div class="banner-indicators">
-                    @foreach ($banners as $index => $banner)
-                        <button type="button" class="banner-indicator{{ $index === 0 ? ' active' : '' }}" data-index="{{ $index }}" aria-label="Ir a banner {{ $index + 1 }}" @if($index === 0) aria-current="true" @endif></button>
-                    @endforeach
+                <div class="pt-promo-nav">
+                    <button type="button" class="banner-control banner-prev" aria-label="Banner anterior"><span aria-hidden="true">‹</span></button>
+                    <div class="banner-indicators">
+                        @foreach ($banners as $index => $banner)
+                            <button type="button" class="banner-indicator{{ $index === 0 ? ' active' : '' }}" data-index="{{ $index }}" aria-label="Ir a banner {{ $index + 1 }}" @if($index === 0) aria-current="true" @endif></button>
+                        @endforeach
+                    </div>
+                    <button type="button" class="banner-control banner-next" aria-label="Banner siguiente"><span aria-hidden="true">›</span></button>
                 </div>
             @endif
         </div>
