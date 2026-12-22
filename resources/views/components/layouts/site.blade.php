@@ -67,7 +67,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/portada.css', 'resources/js/app.js'])
 
     @unless ($noindex)
         <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
@@ -106,7 +106,7 @@
                 <div class="topbar-actions">
                     {{-- "Ingresar" (secundario, borde) + "Agenda ahora" (CTA principal) a la derecha de la barra. --}}
                     @include('partials.dk-patient-nav-link')
-                    <a href="{{ $brand['contactUrl'] }}" class="topbar-cta" @if(request()->routeIs('contact')) aria-current="page" @endif>{{ $settings['topbar_cta_label'] ?? 'Agenda ahora' }}</a>
+                    <a href="{{ $brand['contactUrl'] }}" class="topbar-cta" @if(request()->routeIs('contact')) aria-current="page" @endif>{{ \App\View\HomePage::publicText($settings['topbar_cta_label'] ?? null, 'Agendar valoración') }}</a>
                     <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="mobile-nav-panel" aria-label="Abrir menú de navegación">
                         <span class="nav-toggle-icon"><span></span><span></span><span></span></span>
                         <span class="nav-toggle-label">Menú</span>
@@ -130,7 +130,7 @@
                     @include('partials.site-nav-links', ['onHome' => $onHome])
                     <a href="{{ route('faq') }}" class="{{ request()->routeIs('faq') ? 'is-active' : '' }}">Preguntas frecuentes</a>
                 </nav>
-                <a href="{{ $brand['contactUrl'] }}" class="btn btn-primary mobile-nav-cta">{{ $settings['topbar_cta_label'] ?? 'Agenda ahora' }}</a>
+                <a href="{{ $brand['contactUrl'] }}" class="btn btn-primary mobile-nav-cta">{{ \App\View\HomePage::publicText($settings['topbar_cta_label'] ?? null, 'Agendar valoración') }}</a>
             </div>
         </div>
 

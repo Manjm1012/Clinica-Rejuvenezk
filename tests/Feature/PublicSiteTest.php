@@ -224,7 +224,7 @@ class PublicSiteTest extends TestCase
         Cache::flush();
 
         $this->get('/')->assertOk()
-            ->assertSee('Medicina estética y cirugía con enfoque médico')
+            ->assertSee('Medicina estética con criterio médico')
             ->assertDontSee('enfoque premium')
             ->assertDontSee('comercializable');
 

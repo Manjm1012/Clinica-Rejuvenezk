@@ -1,6 +1,15 @@
 @props(['name'])
 {{-- Iconos SVG del sitio público. Uso: <x-site-icon name="whatsapp" /> --}}
 @switch($name)
+    @case('arrow')
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" {{ $attributes }}><path d="M7 17 17 7M9 7h8v8"/></svg>
+        @break
+    @case('check')
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" {{ $attributes }}><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        @break
+    @case('play')
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {{ $attributes }}><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        @break
     @case('instagram')
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {{ $attributes }}><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.9A3.85 3.85 0 0 0 3.9 7.75v8.5a3.85 3.85 0 0 0 3.85 3.85h8.5a3.85 3.85 0 0 0 3.85-3.85v-8.5a3.85 3.85 0 0 0-3.85-3.85h-8.5Zm8.9 1.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.9A3.1 3.1 0 1 0 12 15.1 3.1 3.1 0 0 0 12 8.9Z"/></svg>
         @break

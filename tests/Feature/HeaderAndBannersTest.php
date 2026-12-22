@@ -75,7 +75,7 @@ class HeaderAndBannersTest extends TestCase
             ->assertDontSee('banner-indicators', false);
     }
 
-    public function test_el_carrusel_va_antes_del_hero_y_no_esta_duplicado(): void
+    public function test_el_carrusel_va_despues_del_hero_y_antes_del_cierre_sin_duplicarse(): void
     {
         $this->banners(3);
 
@@ -89,14 +89,14 @@ class HeaderAndBannersTest extends TestCase
         $hero = strpos($html, 'class="dk-hero"');
         $this->assertNotFalse($main);
         $this->assertNotFalse($hero);
-        $this->assertTrue($main < $carousel && $carousel < $hero, 'El carrusel es lo primero del <main>, antes del hero');
+        $this->assertTrue($main < $hero && $hero < $carousel && $carousel < strpos($html, 'id="contacto"'), 'El hero va primero; el carrusel, antes del cierre');
 
         // El único h1 sigue siendo el del hero; los títulos de los banners no son encabezados h1.
         $this->assertSame(1, preg_match_all('#<h1\b#', $html));
         $this->assertMatchesRegularExpression('#<h1 id="dk-hero-title"#', $html);
     }
 
-    public function test_la_primera_imagen_del_carrusel_carga_con_prioridad_y_tiene_alt(): void
+    public function test_las_imagenes_del_carrusel_cargan_diferidas_y_tienen_alt(): void
     {
         $this->banners(3);
 
@@ -105,10 +105,8 @@ class HeaderAndBannersTest extends TestCase
         preg_match_all('#<div class="banner-slide-media">\s*(<img\b[^>]*>)#s', $html, $images);
         $this->assertCount(3, $images[1]);
 
-        [$first, $second, $third] = $images[1];
-        $this->assertStringContainsString('fetchpriority="high"', $first);
-        $this->assertStringNotContainsString('loading="lazy"', $first);
-        foreach ([$second, $third] as $img) {
+        // El carrusel ya no abre la página: la prioridad es de la foto del hero.
+        foreach ($images[1] as $img) {
             $this->assertStringContainsString('loading="lazy"', $img);
             $this->assertStringNotContainsString('fetchpriority', $img);
         }
@@ -118,7 +116,7 @@ class HeaderAndBannersTest extends TestCase
             $this->assertMatchesRegularExpression('#\bheight="\d+"#', $img);
             $this->assertMatchesRegularExpression('#\balt="[^"]+"#', $img, 'El alt no puede estar vacío');
         }
-        $this->assertStringContainsString('alt="Resultados naturales con criterio médico"', $first);
+        $this->assertStringContainsString('alt="Resultados naturales con criterio médico"', $images[1][0]);
     }
 
     public function test_sin_banners_no_se_renderiza_el_carrusel(): void

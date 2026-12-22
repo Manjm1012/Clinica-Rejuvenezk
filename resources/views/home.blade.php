@@ -12,16 +12,18 @@
     :settings="$settings"
     :title="$homeTitle"
     :description="$homeDescription"
-    body-class="landing-body"
+    body-class="pt-body"
 >
     <main id="inicio">
-        {{-- Banners promocionales justo debajo del encabezado (no renderiza nada si no hay banners). --}}
-        @include('home.promos')
         @include('home.hero')
-        @include('home.trust')
-        @include('home.services')
+        @include('home.zones')
+        @include('home.valuation')
+        @include('home.videos')
         @include('home.before-after', ['pairs' => $page['beforeAfter']])
-        @include('home.results')
+        {{-- Los videos ya tienen su sección: aquí solo galería y opiniones (no imprime nada si no hay). --}}
+        @include('home.results', ['videos' => collect()])
+        {{-- Banners promocionales del panel (no imprime nada si no hay). --}}
+        @include('home.promos')
         @include('home.contact')
     </main>
 </x-layouts.site>

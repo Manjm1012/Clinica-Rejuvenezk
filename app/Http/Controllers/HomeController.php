@@ -6,7 +6,6 @@ use App\Models\Doctor;
 use App\Models\Faq;
 use App\Models\GalleryItem;
 use App\Models\Service;
-use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Support\CurrentClinic;
 use App\Support\MedicalTeam;
@@ -24,8 +23,7 @@ class HomeController extends Controller
         $data = [
             'settings' => PublicSettings::all(),
             'clinic' => $currentClinic->clinic(),
-            'services' => Service::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug']),
-            'serviceCategories' => $this->activeCategories(),
+            'services' => Service::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'featuredServices' => Service::query()->where('is_active', true)->where('is_featured', true)->orderBy('sort_order')->limit(6)->get(),
             'doctor' => Doctor::query()->where('is_active', true)->orderBy('sort_order')->first(),
             'galleryItems' => $this->galleryItems(12),
@@ -157,16 +155,6 @@ class HomeController extends Controller
         return response()
             ->view('sitemap', ['urls' => $urls])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
-    }
-
-    private function activeCategories()
-    {
-        return ServiceCategory::query()
-            ->where('is_active', true)
-            ->whereHas('services', fn ($query) => $query->where('is_active', true))
-            ->with(['services' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')])
-            ->orderBy('sort_order')
-            ->get();
     }
 
     /**

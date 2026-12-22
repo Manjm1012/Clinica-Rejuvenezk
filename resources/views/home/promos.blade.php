@@ -13,11 +13,9 @@
                              role="group" aria-roledescription="diapositiva" aria-label="{{ $index + 1 }} de {{ $banners->count() }}: {{ $banner['title'] }}"
                              @if ($index > 0) aria-hidden="true" @endif>
                         <div class="banner-slide-media">
-                            {{-- La primera imagen es lo primero que se ve: carga con prioridad; el resto, diferida.
-                                 width/height dan la proporción (16:9) y evitan saltos de diseño. --}}
+                            {{-- width/height dan la proporción (16:9) y evitan saltos de diseño. --}}
                             <img src="{{ $banner['image'] }}" alt="{{ $banner['title'] }}" width="1600" height="900"
-                                 @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif
-                                 decoding="async" onerror="this.remove()">
+                                 loading="lazy" decoding="async" onerror="this.remove()">
                         </div>
                         <div class="banner-slide-overlay">
                             <span>{{ $banner['kicker'] }}</span>

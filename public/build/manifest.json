@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-CL3fhO-j.css",
+    "file": "assets/app-B0p7Lhfa.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -8,8 +8,17 @@
       "app.css"
     ]
   },
+  "resources/css/portada.css": {
+    "file": "assets/portada-BuXK84LB.css",
+    "src": "resources/css/portada.css",
+    "isEntry": true,
+    "name": "portada",
+    "names": [
+      "portada.css"
+    ]
+  },
   "resources/js/app.js": {
-    "file": "assets/app-DMkPs-zj.js",
+    "file": "assets/app-DCfXTUAo.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

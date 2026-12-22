@@ -13,6 +13,12 @@ use Illuminate\Support\Collection;
  */
 class HomePage
 {
+    private const DEFAULT_TITLE = 'Medicina estética con criterio médico';
+
+    private const DEFAULT_CTA = 'Agendar valoración';
+
+    private const DEFAULT_CLOSING = 'Cuéntanos qué te gustaría cambiar';
+
     private const DEFAULT_SUBTITLE = 'Valoración personalizada con médico certificado y resultados naturales, sin perder tu expresión.';
 
     /**
@@ -20,7 +26,12 @@ class HomePage
      * Si siguen guardados tal cual, se reemplazan (la vista original ya hacía esto con el título).
      */
     private const DEMO_TEXTS = [
-        'Medicina estética y cirugía con enfoque premium' => 'Medicina estética y cirugía con enfoque médico',
+        'Medicina estética y cirugía con enfoque premium' => self::DEFAULT_TITLE,
+        'Medicina estética y cirugía con enfoque médico' => self::DEFAULT_TITLE,
+        // Un solo llamado en todo el sitio y cierre nuevo (rediseño de la portada).
+        'Reservar valoración' => self::DEFAULT_CTA,
+        'Agenda ahora' => self::DEFAULT_CTA,
+        'Empieza hoy tu protocolo personalizado.' => self::DEFAULT_CLOSING,
         'Una plataforma comercializable para clínicas estéticas con sitio web, CRM y WhatsApp integrados.' => self::DEFAULT_SUBTITLE,
         'Atención presencial y seguimiento digital para una experiencia comercial ordenada.' => 'Atención presencial y seguimiento cercano después de cada tratamiento.',
     ];
@@ -51,13 +62,15 @@ class HomePage
         return [
             'hero' => [
                 'kicker' => $settings['hero_kicker'] ?? 'Medicina estética avanzada',
-                'title' => static::publicText($settings['hero_title'] ?? null, 'Rejuvenecimiento facial con resultados naturales.'),
+                'title' => static::publicText($settings['hero_title'] ?? null, self::DEFAULT_TITLE),
                 'subtitle' => Text::excerpt(static::publicText($settings['hero_subtitle'] ?? null, self::DEFAULT_SUBTITLE), 210),
-                'primaryCta' => $settings['hero_primary_cta'] ?? 'Reservar valoración',
+                'primaryCta' => static::publicText($settings['hero_primary_cta'] ?? null, self::DEFAULT_CTA),
                 'image' => $doctorPhotoUrl,
             ],
             'doctorPhotoUrl' => $doctorPhotoUrl,
             'heroGallery' => static::heroGallery($data['heroGalleryItems'] ?? collect()),
+            'zones' => TreatmentZones::build($data['services']),
+            'otherServices' => TreatmentZones::others($data['services'])->take(8),
             'trustItems' => static::trustItems($settings),
             'promoBanners' => static::promoBanners($settings, [$doctorPhotoUrl, $featuredImage, Media::resolve($settings['hero_banner_image'] ?? null), $clinicLogoUrl]),
             'beforeAfter' => static::beforeAfter($galleryItems, 4),
@@ -71,15 +84,18 @@ class HomePage
     public static function texts(array $settings): array
     {
         return [
-            'servicesKicker' => $settings['services_kicker'] ?? 'Nuestros tratamientos',
-            'servicesTitle' => $settings['services_title'] ?? 'Tratamientos seleccionados con enfoque médico estético',
-            'servicesLead' => $settings['services_lead'] ?? 'Cada protocolo combina diagnóstico, técnica y naturalidad para construir resultados elegantes, progresivos y coherentes con tu rostro.',
+            'zonesTitle' => $settings['zones_title'] ?? '¿Qué te gustaría mejorar?',
+            'zonesLead' => $settings['zones_lead'] ?? 'Elige una zona y mira los tratamientos. En la valoración definimos cuál es adecuado para ti.',
+            'valuationTitle' => $settings['valuation_title'] ?? 'Todo empieza con una valoración',
+            'valuationLead' => $settings['valuation_lead'] ?? 'El doctor revisa tu rostro, escucha qué quieres cambiar y te dice con claridad qué tratamiento te conviene.',
+            'videosTitle' => $settings['videos_title'] ?? 'El doctor te lo explica',
+            'videosLead' => $settings['videos_lead'] ?? 'Resuelve tus dudas sobre los procedimientos más consultados antes de tu cita.',
             'testimonialsKicker' => static::testimonialsKicker($settings),
             'testimonialsTitle' => $settings['testimonials_title'] ?? 'Resultados y testimonios reales',
             'resultsTitle' => $settings['results_title'] ?? 'Imágenes que capturan el tipo de cambio que buscan nuestros pacientes.',
             'resultsLead' => $settings['results_lead'] ?? 'Tratamientos, armonización y resultados reales en una sola mirada.',
             'ctaKicker' => $settings['cta_kicker'] ?? 'Agenda tu cita',
-            'ctaTitle' => $settings['cta_title'] ?? 'Empieza tu valoración con una experiencia clara y personalizada.',
+            'ctaTitle' => static::publicText($settings['cta_title'] ?? null, self::DEFAULT_CLOSING),
             'ctaBody' => static::publicText($settings['cta_body'] ?? null, 'Atención médica estética, seguimiento ordenado y una propuesta pensada para tus objetivos reales.'),
             'ctaNote' => $settings['cta_note'] ?? 'Respuesta por WhatsApp o correo con orientación inicial y siguientes pasos.',
             'ctaWhatsappLabel' => $settings['cta_whatsapp_label'] ?? 'WhatsApp',
